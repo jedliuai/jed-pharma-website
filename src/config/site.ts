@@ -27,8 +27,8 @@ export const designTokens = {
 export const site = {
   name: "Jed Liu — Pharmaceutical International Business",
   nameZh: "Jed 医药国际业务",
-  domain: "pharma.jedliuai.com",
-  origin: "https://pharma.jedliuai.com",
+  domain: "jedliupharma.com",
+  origin: "https://jedliupharma.com",
   canonicalPersonId: "https://jedliuai.com/#person",
   personalSite: "https://jedliuai.com/",
   github: "https://github.com/jedliuai",

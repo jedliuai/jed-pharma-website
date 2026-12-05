@@ -13,7 +13,16 @@ Jed Liu 的独立医药国际业务个人网站，默认英文并提供完整中
 - Astro 7 + TypeScript
 - 静态输出
 - Cloudflare Pages
-- 正式域名：`https://pharma.jedliuai.com`
+- 正式域名：`https://jedliupharma.com`（2026-12-05 起；之前是 `pharma.jedliuai.com`）
+
+## 域名与跳转
+
+- Pages 项目 `jed-pharma-website` 绑定了 `jedliupharma.com`、`www.jedliupharma.com`，旧的 `pharma.jedliuai.com` 也还挂着。
+- 跳转不写在本仓库的 `_redirects` 里（Pages 的 `_redirects` 不能按域名跳），而是用 Cloudflare 的 Single Redirect 规则：
+  - `jedliupharma.com` 区：`www.jedliupharma.com/*` → `https://jedliupharma.com/<同一路径>`（301）。
+  - `jedliuai.com` 区：`pharma.jedliuai.com/*` → `https://jedliupharma.com/<同一路径>`（301）。
+  - 这条旧域名跳转要长期保留，LinkedIn、旧文章、搜索引擎都还有老链接。
+- 邮箱暂时还是 `jed@jedliuai.com`；以后开通 `@jedliupharma.com` 邮箱时改 `src/config/site.ts` 里的 `email`。
 
 ## 本地开发
 
@@ -55,11 +64,11 @@ pnpm deploy
 - 双语 FAQ 的可见文字与结构化数据共用 `src/data/copy.ts`，避免两份内容脱节。
 - `pnpm seo:check` 检查构建后的 H1、canonical、hreflang、JSON-LD、FAQ、内部链接和图片资源。
 - `public/llms.txt` 与 `public/ai-summary.txt` 是辅助摘要；更新个人资料时同步维护，它们不是排名保证。
-- Google Search Console 与 Bing Webmaster Tools 可用于域名验证、提交 `https://pharma.jedliuai.com/sitemap-index.xml`、检查收录及衡量实际搜索表现。
+- Google Search Console 与 Bing Webmaster Tools 可用于域名验证、提交 `https://jedliupharma.com/sitemap-index.xml`、检查收录及衡量实际搜索表现。
 - 完整审计和后续内容建议见 `GEO-AUDIT-REPORT.md`。
 
 ---
 
 <!-- jedliuai-footer -->
 由 [Jed杰德](https://jedliuai.com/) 维护 · 用 AI 重构工作、生活与创作。<br />
-业务介绍：[pharma.jedliuai.com](https://pharma.jedliuai.com/)
+业务介绍：[jedliupharma.com](https://jedliupharma.com/)

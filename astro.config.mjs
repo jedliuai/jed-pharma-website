@@ -4,7 +4,7 @@ import icon from "astro-icon";
 import { contentUpdatedAt } from "./src/config/content-meta.mjs";
 
 export default defineConfig({
-  site: "https://pharma.jedliuai.com",
+  site: "https://jedliupharma.com",
   output: "static",
   trailingSlash: "always",
   build: {

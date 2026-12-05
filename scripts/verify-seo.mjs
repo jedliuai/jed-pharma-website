@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { contentUpdatedAt } from "../src/config/content-meta.mjs";
 
 const output = resolve("dist");
-const origin = "https://pharma.jedliuai.com";
+const origin = "https://jedliupharma.com";
 const attributes = (tag) => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*["']([^"']*)["']/g)].map((match) => [match[1], match[2]]));
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, "g"))].map((match) => attributes(match[0]));
 const text = (html) => html.replace(/<[^>]*>/g, "").trim();

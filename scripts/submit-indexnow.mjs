@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 
-const host = "pharma.jedliuai.com";
+const host = "jedliupharma.com";
 const key = "d18a079bd85441c3aca3d885128c03fe";
 const origin = `https://${host}`;
 const keyLocation = `${origin}/${key}.txt`;
