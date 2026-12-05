@@ -48,7 +48,7 @@ const structuredData = {
       jobTitle: locale === "zh" ? "医药国际业务从业者" : "Pharmaceutical International Business Professional",
       email: `mailto:${site.email}`,
       telephone: site.phone,
-      sameAs: [site.personalSite, site.linkedin, site.github, site.contactCard],
+      sameAs: [site.personalSite, site.linkedin, site.github, site.contactCard, ...site.sameAs],
       knowsLanguage: ["Chinese", "English"],
       workLocation: { "@type": "Country", name: "China" },
       knowsAbout

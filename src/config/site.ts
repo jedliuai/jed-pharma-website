@@ -35,8 +35,16 @@ export const site = {
   email: "jed@jedliuai.com",
   phone: "+86 176 8640 3091",
   whatsapp: "https://wa.me/8617686403091",
-  linkedin: "https://www.linkedin.com/in/jed-liu-%F0%9F%92%8A-809039169/",
+  linkedin: "https://www.linkedin.com/in/jed-liu-pharma/",
   contactCard: "https://card.jedliuai.com",
+  // 同一个人在其他平台的主页（只给搜索引擎认人用，页面上不显示）
+  sameAs: [
+    "https://www.youtube.com/@jedliuai",
+    "https://x.com/Jedliu88",
+    "https://space.bilibili.com/382781125",
+    "https://www.douyin.com/user/MS4wLjABAAAAc4TpMCDAQB0EEk73G3agNV4EyQR5QoFIEnhF2sveQ2DRfLLzEgZ4yjrjSwk1D3_B",
+    "https://www.xiaohongshu.com/user/profile/64410cd1000000002a00a093",
+  ],
   quoteTool: "https://quote.jedliuai.com",
   location: {
     en: "China · Working internationally",
