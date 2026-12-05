@@ -57,3 +57,9 @@ pnpm deploy
 - `public/llms.txt` 与 `public/ai-summary.txt` 是辅助摘要；更新个人资料时同步维护，它们不是排名保证。
 - Google Search Console 与 Bing Webmaster Tools 可用于域名验证、提交 `https://pharma.jedliuai.com/sitemap-index.xml`、检查收录及衡量实际搜索表现。
 - 完整审计和后续内容建议见 `GEO-AUDIT-REPORT.md`。
+
+---
+
+<!-- jedliuai-footer -->
+由 [Jed杰德](https://jedliuai.com/) 维护 · 用 AI 重构工作、生活与创作。<br />
+业务介绍：[pharma.jedliuai.com](https://pharma.jedliuai.com/)
