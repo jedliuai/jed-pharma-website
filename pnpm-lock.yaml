@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       '@astrojs/rss':
-        specifier: ^4.0.20
+        specifier: 4.0.20
         version: 4.0.20
       '@astrojs/sitemap':
         specifier: 3.7.3
