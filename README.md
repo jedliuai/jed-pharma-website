@@ -1,71 +1,89 @@
-> **Chatgpt代充：[aishopvip.com](https://aishopvip.com)**
-
 # jed-pharma-website
 
-Jed Liu 的独立医药国际业务个人网站，默认英文并提供完整中文路由。
+Jed Liu 的医药外贸个人网站 [jedliupharma.com](https://jedliupharma.com/)：英文为默认语言，`/zh/` 为中文。首页是个人介绍，`/notes/` 是医药出口的实操笔记，用来做长尾搜索和 AI 搜索（GEO）。
 
-## 定位
+它是个人职业网站，不代表任何雇主或制药企业。
 
-网站聚焦医药国际业务、注册与技术协调、订单执行、国际交付，以及服务于真实业务的 AI 与数据工作方法。它是个人职业网站，不代表任何雇主或制药企业。
+## 写文章
+
+看 [写文章指南.md](写文章指南.md)。一句话版本：
+
+```powershell
+pnpm note zh 网址名 "标题"
+```
+
+写完把 `draft: true` 改成 `false`，`pnpm build && pnpm seo:check` 通过后推送即可。
+
+## 目录
+
+| 位置 | 内容 |
+|---|---|
+| `src/content/notes/en/`、`zh/` | 笔记（Markdown）。同名文件 = 互为译文 |
+| `src/i18n/ui.ts` | 全站中英文文案（首页、导航、问答、页脚） |
+| `src/config/site.ts` | 联系方式、社媒、域名 |
+| `src/config/content-meta.mjs` | 首页个人介绍的修改时间（内容真改了才动） |
+| `src/components/` | 页面组件：首页、笔记列表、笔记页、页头页脚 |
+| `src/lib/schema.ts` | 结构化数据（Person / WebSite / BlogPosting / FAQ / 面包屑） |
+| `src/pages/llms.txt.ts` | 自动生成 `/llms.txt` 和 `/llms-full.txt` |
+| `src/styles/global.css` | 设计系统：纸白、海军蓝、Jed 标志蓝 |
+| `scripts/verify-seo.mjs` | 构建后逐页检查 SEO/GEO |
+| `scripts/make-og.mjs` | 重新生成分享图 `public/og/`（需要本机 Chrome） |
+
+## 自动生成的 SEO / GEO
+
+- 每页：标题、描述、canonical、hreflang（只链接真实存在的译文）、Open Graph / Twitter 分享图。
+- 结构化数据：统一人物身份 `https://jedliuai.com/#person`；首页 ProfilePage + FAQPage；笔记 BlogPosting + BreadcrumbList（可选 FAQPage）；列表页 CollectionPage / Blog。
+- 站点地图 `sitemap-index.xml`，每篇文章用自己的更新时间做 lastmod。
+- RSS：`/notes/rss.xml`、`/zh/notes/rss.xml`。
+- `/llms.txt`（站点摘要 + 全部笔记清单）与 `/llms-full.txt`（全部笔记全文）。
+- 旧地址 `/guides/*` 在 `public/_redirects` 里 301 到 `/notes/*`。
 
 ## 技术
 
-- Astro 7 + TypeScript
-- 静态输出
-- Cloudflare Pages
-- 正式域名：`https://jedliupharma.com`（2026-12-05 起；之前是 `pharma.jedliuai.com`）
+- Astro 7 + TypeScript，静态输出，Cloudflare Pages（推送 `main` 自动部署）。
+- 正式域名 `https://jedliupharma.com`（2026-12-05 起；之前是 `pharma.jedliuai.com`）。
 
 ## 域名与跳转
 
 - Pages 项目 `jed-pharma-website` 绑定了 `jedliupharma.com`、`www.jedliupharma.com`，旧的 `pharma.jedliuai.com` 也还挂着。
-- 跳转不写在本仓库的 `_redirects` 里（Pages 的 `_redirects` 不能按域名跳），而是用 Cloudflare 的 Single Redirect 规则：
-  - `jedliupharma.com` 区：`www.jedliupharma.com/*` → `https://jedliupharma.com/<同一路径>`（301）。
-  - `jedliuai.com` 区：`pharma.jedliuai.com/*` → `https://jedliupharma.com/<同一路径>`（301）。
-  - 这条旧域名跳转要长期保留，LinkedIn、旧文章、搜索引擎都还有老链接。
-- 邮箱暂时还是 `jed@jedliuai.com`；以后开通 `@jedliupharma.com` 邮箱时改 `src/config/site.ts` 里的 `email`。
+- 按域名的跳转用 Cloudflare 的 Single Redirect 规则（Pages 的 `_redirects` 只能按路径跳）：
+  - `www.jedliupharma.com/*` → `https://jedliupharma.com/<同一路径>`（301）。
+  - `pharma.jedliuai.com/*` → `https://jedliupharma.com/<同一路径>`（301），要长期保留。
+- 邮箱暂时还是 `jed@jedliuai.com`；以后开通 `@jedliupharma.com` 邮箱时改 `src/config/site.ts`。
 
 ## 本地开发
 
-```bash
+```powershell
 pnpm install
+```
+
+```powershell
 pnpm dev
 ```
 
-## 验证与构建
+## 构建、检查、发布
 
-```bash
-pnpm check
+```powershell
 pnpm build
-pnpm seo:check
-pnpm preview
 ```
+
+```powershell
+pnpm seo:check
+```
+
+推送到 `main` 后 Cloudflare 自动部署。确认正式站已更新后，可以通知 Bing 等搜索引擎：
+
+```powershell
+pnpm indexnow
+```
+
+返回 200/202 只代表收到提交，不代表已经收录。
 
 ## 内容边界
 
-- 只展示脱敏区间和匿名案例
-- 不公开雇主、客户、合同、批次、价格、付款或未公开注册信息
-- 产品经验不是实时目录，任何供应和市场状态均需项目确认
-- 非专业社媒首版隐藏
-
-## 部署
-
-Cloudflare Pages 构建产物目录为 `dist/`。首次部署需要先确认 Wrangler 已登录并创建同名 Pages 项目，随后运行：
-
-```bash
-pnpm build
-pnpm deploy
-```
-
-每次内容更新后，确认正式域名已经显示新版，再运行 `pnpm indexnow`，通知支持 IndexNow 的搜索引擎重新发现英文与中文页面。返回 200/202 代表收到提交，不代表已经收录。
-
-## SEO 与 GEO 维护
-
-- `src/config/content-meta.mjs` 记录实际内容更新时间；不要在仅修改样式或重新部署时虚增日期。
-- 双语 FAQ 的可见文字与结构化数据共用 `src/data/copy.ts`，避免两份内容脱节。
-- `pnpm seo:check` 检查构建后的 H1、canonical、hreflang、JSON-LD、FAQ、内部链接和图片资源。
-- `public/llms.txt` 与 `public/ai-summary.txt` 是辅助摘要；更新个人资料时同步维护，它们不是排名保证。
-- Google Search Console 与 Bing Webmaster Tools 可用于域名验证、提交 `https://jedliupharma.com/sitemap-index.xml`、检查收录及衡量实际搜索表现。
-- 完整审计和后续内容建议见 `GEO-AUDIT-REPORT.md`。
+- 只展示脱敏区间和匿名案例；文中例子注明是示意。
+- 不公开雇主、客户、合同、批次、价格、付款或未公开注册信息。
+- 产品经验不是实时目录，任何供应和市场状态均需项目确认。
 
 ---
 

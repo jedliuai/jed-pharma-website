@@ -26,3 +26,6 @@ https://:version.:project.pages.dev/*
 
 /images/*
   Cache-Control: public, max-age=2592000
+
+/og/*
+  Cache-Control: public, max-age=604800

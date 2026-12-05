@@ -1,6 +1,4 @@
-// Update this only when the public profile content materially changes.
-export const contentUpdatedAt = "2026-10-10";
-
-// Versioned profile metadata update, recorded by commit 3706ec3.
-// Keep a fixed DateTime with timezone; never replace it with the build time.
-export const profileModifiedAt = "2026-10-10T22:33:54+08:00";
+// 只在首页的个人介绍内容真正改动时更新；只改样式或重新部署不要动它。
+// 笔记的日期写在每篇文章自己的 frontmatter 里（date / updated）。
+export const profileModifiedAt = "2026-12-05T21:30:00+08:00";
+export const contentUpdatedAt = profileModifiedAt.slice(0, 10);

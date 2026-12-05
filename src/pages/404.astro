@@ -1,28 +1,20 @@
 ---
-import "@/styles/global.css";
-import { site } from "@/config/site";
+import Base from "@/layouts/Base.astro";
+import { t } from "@/i18n/ui";
+const en = t("en");
+const zh = t("zh");
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, follow" />
-    <meta name="theme-color" content="#EEEAE2" />
-    <title>Page not found | Jed Liu</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  </head>
-  <body>
-    <main class="not-found">
-      <div class="not-found-grid" aria-hidden="true"></div>
-      <a class="not-found-brand" href="/"><img src={site.logo} width="400" height="201" alt="Jed" /></a>
-      <div class="not-found-copy">
-        <p class="kicker">404 / PAGE NOT FOUND</p>
-        <h1>This page has been retired.</h1>
-        <p>The website now lives in one focused story. Return to the homepage, or open the Chinese edition.</p>
-        <div class="hero-actions"><a class="button button--terracotta" href="/">Back to homepage</a><a class="button button--outline" href="/zh/">进入中文页</a></div>
-      </div>
-      <span class="not-found-index">04 / 04</span>
-    </main>
-  </body>
-</html>
+
+<Base locale="en" path="/404/" title="Page not found | Jed Liu" description="This page does not exist. Go back to Jed Liu's pharmaceutical export site or browse the field notes." alternates={{}} noindex>
+  <section class="wrap notfound">
+    <p class="kicker">404</p>
+    <h1>{en.notFound.title}</h1>
+    <p>{en.notFound.body}</p>
+    <p lang="zh-CN">{zh.notFound.title} {zh.notFound.body}</p>
+    <div class="hero__actions">
+      <a class="btn btn--solid" href="/">{en.notFound.home}</a>
+      <a class="btn btn--line" href="/notes/">{en.notFound.notes}</a>
+      <a class="btn btn--line" href="/zh/" lang="zh-CN">{zh.notFound.home}</a>
+    </div>
+  </section>
+</Base>

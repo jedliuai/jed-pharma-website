@@ -1,0 +1,118 @@
+---
+import "@/styles/global.css";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import WeChatDialog from "@/components/WeChatDialog.astro";
+import { absolute, homePath, notesPath, site, type Locale } from "@/config/site";
+import { t } from "@/i18n/ui";
+import { personNode, websiteNode } from "@/lib/schema";
+
+interface Props {
+  locale: Locale;
+  path: string;
+  title: string;
+  description: string;
+  /** 各语言版本的路径；只写真实存在的版本，没有译文就不写 */
+  alternates: Partial<Record<Locale, string>>;
+  ogType?: "website" | "article" | "profile";
+  ogImage?: string;
+  graph?: Record<string, unknown>[];
+  article?: { published: string; modified: string; section: string; tags: string[] };
+  noindex?: boolean;
+  progress?: boolean;
+}
+
+const { locale, path, title, description, alternates, ogType = "website", ogImage, graph = [], article, noindex = false, progress = false } = Astro.props;
+const copy = t(locale);
+const canonical = absolute(path);
+const image = absolute(ogImage ?? site.ogImage[locale]);
+const otherLocale: Locale = locale === "en" ? "zh" : "en";
+const switchHref = alternates[otherLocale] ?? (path.includes("/notes/") ? notesPath(otherLocale) : homePath(otherLocale));
+const hreflang = { en: "en", zh: "zh-CN" } as const;
+const xDefault = alternates.en ?? alternates.zh;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [personNode(locale), websiteNode(locale), ...graph]
+};
+---
+
+<!doctype html>
+<html lang={copy.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {Object.entries(alternates).map(([lang, href]) => <link rel="alternate" hreflang={hreflang[lang as Locale]} href={absolute(href!)} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={absolute(xDefault)} />}
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
+    <meta name="author" content="Jed Liu" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <meta name="color-scheme" content="light" />
+
+    <link rel="preload" href="/fonts/Newsreader-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="alternate" type="application/rss+xml" title={`${copy.notes.title} — Jed Liu`} href={`${notesPath(locale)}rss.xml`} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={locale === "zh" ? site.nameZh : site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={copy.ogLocale} />
+    {alternates[otherLocale] && <meta property="og:locale:alternate" content={t(otherLocale).ogLocale} />}
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article && <meta property="article:modified_time" content={article.modified} />}
+    {article && <meta property="article:author" content={site.linkedin} />}
+    {article && <meta property="article:section" content={article.section} />}
+    {article?.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@Jedliu88" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script is:inline>document.documentElement.classList.add("js")</script>
+  </head>
+  <body data-locale={locale}>
+    <a class="skip" href="#main">{copy.skip}</a>
+    {progress && <div class="progress" aria-hidden="true"><span data-progress></span></div>}
+    <Header locale={locale} switchHref={switchHref} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <WeChatDialog locale={locale} />
+    <script>
+      // 进入视口时淡入；不支持或减少动效时直接显示
+      const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
+      if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((entry) => {
+            if (entry.isIntersecting) { entry.target.classList.add("is-in"); io.unobserve(entry.target); }
+          }),
+          { rootMargin: "0px 0px -8% 0px" }
+        );
+        items.forEach((el) => io.observe(el));
+      } else items.forEach((el) => el.classList.add("is-in"));
+
+      // 阅读进度
+      const bar = document.querySelector<HTMLElement>("[data-progress]");
+      if (bar) {
+        const update = () => {
+          const max = document.documentElement.scrollHeight - innerHeight;
+          bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+        };
+        addEventListener("scroll", update, { passive: true });
+        update();
+      }
+    </script>
+  </body>
+</html>

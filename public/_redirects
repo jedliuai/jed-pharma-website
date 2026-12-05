@@ -1,0 +1,6 @@
+# 旧的“业务笔记”地址统一搬到 /notes/
+/guides/            /notes/            301
+/guides/*           /notes/:splat      301
+/zh/guides/         /zh/notes/         301
+/zh/guides/*        /zh/notes/:splat   301
+/ai-summary.txt     /llms.txt          301

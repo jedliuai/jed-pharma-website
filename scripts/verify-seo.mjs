@@ -1,105 +1,145 @@
-import assert from "node:assert/strict";
-import { readFile, access, readdir } from "node:fs/promises";
+// 构建后检查：pnpm build && pnpm seo:check
+// 对 dist/ 里每一个页面检查 SEO / GEO 基本项。新文章会被自动覆盖，不用改这个脚本。
+import { access, readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { contentUpdatedAt } from "../src/config/content-meta.mjs";
 
-const output = resolve("dist");
+const dist = resolve("dist");
 const origin = "https://jedliupharma.com";
-const attributes = (tag) => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*["']([^"']*)["']/g)].map((match) => [match[1], match[2]]));
-const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, "g"))].map((match) => attributes(match[0]));
-const text = (html) => html.replace(/<[^>]*>/g, "").trim();
+const personId = "https://jedliuai.com/#person";
+const errors = [];
+const warnings = [];
+const fail = (page, msg) => errors.push(`${page}: ${msg}`);
+const warn = (page, msg) => warnings.push(`${page}: ${msg}`);
+
+const attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)].map((m) => [m[1], m[2]]));
+const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, "gi"))].map((m) => attrs(m[0]));
+const strip = (s) => s.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+const exists = async (path) => access(resolve(dist, path)).then(() => true, () => false);
+const fileFor = (urlPath) => {
+  const clean = decodeURI(urlPath.split(/[?#]/)[0]);
+  return clean.endsWith("/") ? `${clean.slice(1)}index.html` : clean.slice(1);
+};
+
+const files = (await readdir(dist, { recursive: true }))
+  .map((f) => f.replaceAll("\\", "/"))
+  .filter((f) => f.endsWith("index.html"));
+
 const pages = new Map();
-
-for (const [route, filename, lang] of [["/", "index.html", "en"], ["/zh/", "zh/index.html", "zh-CN"]]) {
-  const html = await readFile(resolve(output, filename), "utf8");
-  const links = tags(html, "link");
-  const meta = tags(html, "meta");
-  const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
-  assert.equal(tags(html, "html")[0]?.lang, lang, `${route}: document language`);
-  assert.equal(h1.length, 1, `${route}: exactly one H1`);
-  assert.ok(text(h1[0][1]).includes("Jed Liu"), `${route}: meaningful text H1`);
-  assert.ok(/<title>[^<]+<\/title>/.test(html), `${route}: page title`);
-  assert.ok(meta.find((item) => item.name === "description")?.content.length > 40, `${route}: description`);
-  assert.ok(!meta.find((item) => item.name === "robots")?.content.includes("noindex"), `${route}: indexable`);
-  assert.equal(links.find((item) => item.rel === "canonical")?.href, `${origin}${route}`, `${route}: canonical`);
-  for (const [language, url] of [["en", `${origin}/`], ["zh-CN", `${origin}/zh/`], ["x-default", `${origin}/`]]) {
-    assert.equal(links.find((item) => item.hreflang === language)?.href, url, `${route}: ${language} alternate`);
-  }
-  const json = html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)?.[1];
-  assert.ok(json, `${route}: server-rendered JSON-LD`);
-  const graph = JSON.parse(json)["@graph"];
-  const person = graph.find((item) => item["@type"] === "Person");
-  const profile = graph.find((item) => item["@type"] === "ProfilePage");
-  const faq = graph.find((item) => item["@type"] === "FAQPage");
-  assert.equal(person["@id"], "https://jedliuai.com/#person", `${route}: shared person identity`);
-  assert.equal(profile.mainEntity["@id"], person["@id"], `${route}: profile entity reference`);
-  assert.match(profile.dateModified, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/, `${route}: ProfilePage modification must include time and timezone, not a date-only value`);
-  assert.ok(Number.isFinite(Date.parse(profile.dateModified)), `${route}: valid modification timestamp`);
-  assert.equal(profile.dateModified.slice(0, 10), contentUpdatedAt, `${route}: timestamp matches the visible content date`);
-  assert.ok(Date.parse(profile.dateModified) <= Date.now(), `${route}: modification timestamp is not in the future`);
-  assert.equal(faq.mainEntity.length, 6, `${route}: six FAQ entries`);
-  for (const question of faq.mainEntity) {
-    assert.ok(text(html).includes(question.name), `${route}: visible FAQ question`);
-    assert.ok(text(html).includes(question.acceptedAnswer.text), `${route}: visible FAQ answer`);
-  }
-  for (const image of tags(html, "img")) {
-    assert.ok("alt" in image, `${route}: image alt attribute`);
-    if (image.src?.startsWith("/")) await access(resolve(output, image.src.slice(1)));
-  }
-  pages.set(route, html);
-  console.log(`PASS ${route}: metadata, H1, language, JSON-LD, visible FAQ, image resources`);
+for (const file of files) {
+  const route = `/${file.replace(/index\.html$/, "")}`;
+  pages.set(route, await readFile(resolve(dist, file), "utf8"));
 }
 
-const titles = new Set();
-const descriptions = new Set();
-for (const filename of await readdir(output, { recursive: true })) {
-  if (!filename.endsWith("index.html") || !filename.includes("guides")) continue;
-  const route = `/${filename.replaceAll("\\", "/").replace(/index\.html$/, "")}`;
-  const html = await readFile(resolve(output, filename), "utf8");
-  const links = tags(html, "link");
-  const meta = tags(html, "meta");
-  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
-  const description = meta.find(item => item.name === "description")?.content;
-  assert.ok(title && !titles.has(title), `${route}: unique title`);
-  assert.ok(description && !descriptions.has(description), `${route}: unique description`);
-  titles.add(title); descriptions.add(description);
-  assert.equal([...html.matchAll(/<h1\b/g)].length, 1, `${route}: one H1`);
-  assert.equal(links.find(item => item.rel === "canonical")?.href, `${origin}${route}`);
-  const englishPath = route.replace(/^\/zh\//, "/");
-  for (const [language, path] of [["en", englishPath], ["zh-CN", `/zh${englishPath}`], ["x-default", englishPath]]) {
-    assert.equal(links.find(item => item.hreflang === language)?.href, `${origin}${path}`, `${route}: equivalent ${language} alternate`);
-  }
-  assert.ok(!meta.find(item => item.name === "robots")?.content.includes("noindex"));
-  const graph = JSON.parse(html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])["@graph"];
-  assert.ok(!graph.some(item => item["@type"] === "FAQPage" || item["@type"] === "ProfilePage"), `${route}: no unrelated profile or FAQ markup`);
-  if (!route.endsWith("/guides/")) {
-    const article = graph.find(item => item["@type"] === "Article");
-    assert.equal(article.url, `${origin}${route}`);
-    assert.equal(article.author["@id"], "https://jedliuai.com/#person");
-    assert.ok(text(html).includes(article.headline));
-    assert.ok(graph.some(item => item["@type"] === "BreadcrumbList"));
-  }
-  pages.set(route, html);
-  console.log(`PASS ${route}: unique metadata, canonical, translations and page-specific schema`);
-}
-assert.equal(pages.size, 10, "two profiles, two collections and six bilingual guides");
+const titles = new Map();
+const descriptions = new Map();
+const hreflangMap = new Map();
+let articleCount = 0;
 
 for (const [route, html] of pages) {
-  for (const anchor of tags(html, "a")) {
-    if (!anchor.href || (!anchor.href.startsWith("/") && !anchor.href.startsWith("#"))) continue;
-    const url = new URL(anchor.href, `${origin}${route}`);
-    if (pages.has(url.pathname)) {
-      if (url.hash) assert.ok(pages.get(url.pathname).includes(`id="${decodeURIComponent(url.hash.slice(1))}"`), `${route}: anchor ${anchor.href}`);
-    } else {
-      await access(resolve(output, url.pathname.slice(1)));
+  const meta = tags(html, "meta");
+  const links = tags(html, "link");
+  const lang = tags(html, "html")[0]?.lang;
+  const expectLang = route.startsWith("/zh/") ? "zh-CN" : "en";
+  if (lang !== expectLang) fail(route, `html lang is "${lang}", expected "${expectLang}"`);
+
+  const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
+  if (h1.length !== 1) fail(route, `expected exactly one <h1>, found ${h1.length}`);
+  else if (strip(h1[0][1]).length < 4) fail(route, "<h1> has no meaningful text");
+
+  const title = strip(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "");
+  const description = meta.find((m) => m.name === "description")?.content ?? "";
+  if (!title) fail(route, "missing <title>");
+  if (title.length > (expectLang === "en" ? 90 : 60)) warn(route, `title is long (${title.length} chars) and may be cut off in search results`);
+  if (description.length < 30) fail(route, "meta description missing or too short");
+  if (description.length > (expectLang === "en" ? 170 : 110)) warn(route, `description is long (${description.length} chars)`);
+  if (titles.has(title)) fail(route, `duplicate title with ${titles.get(title)}`);
+  if (descriptions.has(description)) fail(route, `duplicate description with ${descriptions.get(description)}`);
+  titles.set(title, route);
+  descriptions.set(description, route);
+
+  if (meta.find((m) => m.name === "robots")?.content?.includes("noindex")) fail(route, "page is noindex");
+  const canonical = links.find((l) => l.rel === "canonical")?.href;
+  if (canonical !== `${origin}${route}`) fail(route, `canonical is ${canonical}`);
+  if (!meta.find((m) => m.property === "og:image")?.content?.startsWith(origin)) fail(route, "og:image must be an absolute URL");
+  const ogImage = meta.find((m) => m.property === "og:image")?.content;
+  if (ogImage && !(await exists(fileFor(new URL(ogImage).pathname)))) fail(route, `og:image file missing: ${ogImage}`);
+
+  // hreflang：必须包含自己，指向的页面必须存在，并且对方也要指回来
+  const alternates = links.filter((l) => l.rel === "alternate" && l.hreflang);
+  const own = alternates.find((l) => l.href === `${origin}${route}`);
+  if (alternates.length && !own) fail(route, "hreflang set does not include the page itself");
+  for (const alt of alternates) {
+    const path = new URL(alt.href).pathname;
+    if (!pages.has(path)) fail(route, `hreflang ${alt.hreflang} points to missing page ${path}`);
+  }
+  hreflangMap.set(route, alternates.filter((a) => a.hreflang !== "x-default").map((a) => new URL(a.href).pathname));
+
+  // JSON-LD
+  const blocks = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+  if (!blocks.length) fail(route, "no JSON-LD");
+  let graph = [];
+  try { graph = blocks.flatMap((b) => JSON.parse(b[1])["@graph"] ?? []); } catch (e) { fail(route, `invalid JSON-LD: ${e.message}`); }
+  if (!graph.some((n) => n["@type"] === "Person" && n["@id"] === personId)) fail(route, "Person entity missing or wrong @id");
+
+  const article = graph.find((n) => n["@type"] === "BlogPosting");
+  if (route.match(/\/notes\/(?!topic\/)[^/]+\/$/)) {
+    articleCount++;
+    if (!article) fail(route, "article page without BlogPosting");
+    else {
+      if (article.url !== `${origin}${route}`) fail(route, "BlogPosting url mismatch");
+      if (article.author?.["@id"] !== personId) fail(route, "BlogPosting author must be the shared Person @id");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(article.datePublished ?? "")) fail(route, "datePublished missing");
+      if (article.dateModified < article.datePublished) fail(route, "dateModified earlier than datePublished");
+      if (new Date(article.datePublished) > new Date()) warn(route, "datePublished is in the future");
+      if (!strip(html).includes(strip(article.headline))) fail(route, "headline not visible on the page");
+    }
+    if (!graph.some((n) => n["@type"] === "BreadcrumbList")) fail(route, "BreadcrumbList missing");
+  }
+  const faq = graph.find((n) => n["@type"] === "FAQPage");
+  if (faq) {
+    const text = strip(html).replace(/\s+/g, " ");
+    for (const q of faq.mainEntity) {
+      if (!text.includes(q.name)) fail(route, `FAQ question not visible: ${q.name}`);
+      if (!text.includes(q.acceptedAnswer.text)) fail(route, `FAQ answer not visible: ${q.name}`);
     }
   }
+
+  // 站内链接和图片必须存在
+  for (const a of tags(html, "a")) {
+    const href = a.href;
+    if (!href || !href.startsWith("/") || href.startsWith("//")) continue;
+    if (!(await exists(fileFor(href)))) fail(route, `broken internal link ${href}`);
+  }
+  for (const img of tags(html, "img")) {
+    if (!("alt" in img)) fail(route, `image without alt: ${img.src}`);
+    if (img.src?.startsWith("/") && !(await exists(fileFor(img.src)))) fail(route, `missing image ${img.src}`);
+    if (!img.width || !img.height) warn(route, `image without width/height: ${img.src}`);
+  }
 }
-const sitemap = await readFile(resolve(output, "sitemap-0.xml"), "utf8");
-for (const route of pages.keys()) assert.ok(sitemap.includes(`<loc>${origin}${route}</loc>`), `sitemap: ${route}`);
-assert.ok(sitemap.includes(contentUpdatedAt), "sitemap: real modification date");
-assert.ok(!sitemap.includes("404"), "sitemap: error page excluded");
-const robots = await readFile(resolve(output, "robots.txt"), "utf8");
-assert.ok(robots.includes(`Sitemap: ${origin}/sitemap-index.xml`), "robots: sitemap discovery");
-for (const file of ["llms.txt", "ai-summary.txt", "d18a079bd85441c3aca3d885128c03fe.txt"]) await access(resolve(output, file));
-console.log("PASS internal links, sitemap, robots.txt, AI summaries and IndexNow key");
+
+// hreflang 双向
+for (const [route, alts] of hreflangMap) {
+  for (const target of alts) {
+    if (target !== route && !(hreflangMap.get(target) ?? []).includes(route)) fail(route, `hreflang to ${target} is not reciprocal`);
+  }
+}
+
+// 站点地图、llms.txt、RSS
+const sitemap = await readFile(resolve(dist, "sitemap-0.xml"), "utf8").catch(() => "");
+const llms = await readFile(resolve(dist, "llms.txt"), "utf8").catch(() => "");
+for (const route of pages.keys()) {
+  if (!sitemap.includes(`<loc>${origin}${route}</loc>`)) fail(route, "not in sitemap");
+  if (/\/notes\/(?!topic\/)[^/]+\/$/.test(route) && !llms.includes(`${origin}${route}`)) fail(route, "article missing from llms.txt");
+}
+for (const feed of ["notes/rss.xml", "zh/notes/rss.xml", "llms-full.txt", "robots.txt"]) {
+  if (!(await exists(feed))) fail("/", `${feed} missing`);
+}
+if (await exists("404.html").then((ok) => ok) && sitemap.includes("404")) fail("/", "404 page is in sitemap");
+
+for (const w of warnings) console.warn(`WARN  ${w}`);
+if (errors.length) {
+  for (const e of errors) console.error(`FAIL  ${e}`);
+  console.error(`\n${errors.length} problem(s) in ${pages.size} pages.`);
+  process.exit(1);
+}
+console.log(`PASS  ${pages.size} pages (${articleCount} articles): titles, descriptions, canonical, hreflang, JSON-LD, FAQ, links, images, sitemap, llms.txt, RSS.`);

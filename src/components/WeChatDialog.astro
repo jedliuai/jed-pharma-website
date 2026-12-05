@@ -1,55 +1,34 @@
 ---
+import { Icon } from "astro-icon/components";
 import { site, type Locale } from "@/config/site";
-import ProjectIcon from "@/components/ProjectIcon.astro";
+import { t } from "@/i18n/ui";
 
-interface Props {
-  locale: Locale;
-  title: string;
-  body: string;
-  closeLabel: string;
-}
-
-const { locale, title, body, closeLabel } = Astro.props;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = t(locale);
 ---
 
-<dialog class="wechat-dialog" id="wechat-dialog" aria-labelledby="wechat-title" aria-describedby="wechat-description">
-  <div class="wechat-panel">
-    <div class="dialog-head">
-      <div>
-        <span class="eyebrow">WECHAT / {locale === "zh" ? "微信" : "CONTACT"}</span>
-        <h2 id="wechat-title">{title}</h2>
-      </div>
-      <button class="dialog-close" type="button" aria-label={closeLabel}><ProjectIcon name="x" size={20} /></button>
-    </div>
-    <p id="wechat-description">{body}</p>
-    <a class="wechat-number" href={site.whatsapp} target="_blank" rel="noopener noreferrer">{site.phone}</a>
-    <img src={site.wechatCard} width="888" height="1134" loading="lazy" alt={locale === "zh" ? "Jed Liu 微信联系卡" : "Jed Liu WeChat contact card"} />
+<dialog class="dialog" id="wechat-dialog" aria-labelledby="wechat-title">
+  <div class="dialog__panel">
+    <button class="dialog__close" type="button" aria-label={copy.close} data-close><Icon name="ph:x" aria-hidden="true" /></button>
+    <h2 id="wechat-title">{copy.contact.wechatTitle}</h2>
+    <p>{copy.contact.wechatBody}</p>
+    <img src={site.wechatCard} width="888" height="1134" loading="lazy" alt={locale === "zh" ? "Jed Liu 微信名片二维码" : "Jed Liu WeChat contact card"} />
+    <p class="dialog__number">{site.phone}</p>
   </div>
 </dialog>
 
 <script>
   const dialog = document.querySelector<HTMLDialogElement>("#wechat-dialog");
-  const closeButton = dialog?.querySelector<HTMLButtonElement>(".dialog-close");
   let trigger: HTMLElement | null = null;
-
-  document.querySelectorAll<HTMLElement>("[data-open-wechat]").forEach((button) => {
-    button.addEventListener("click", () => {
+  document.querySelectorAll<HTMLElement>("[data-wechat]").forEach((button) =>
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
       trigger = button;
-      if (dialog && !dialog.open) dialog.showModal();
-      requestAnimationFrame(() => closeButton?.focus());
-    });
-  });
-
-  const close = () => dialog?.close();
-  closeButton?.addEventListener("click", close);
-  dialog?.addEventListener("click", (event) => {
-    if (event.target === dialog) close();
-  });
-  dialog?.addEventListener("cancel", () => {
-    requestAnimationFrame(() => trigger?.focus());
-  });
-  dialog?.addEventListener("close", () => {
-    trigger?.focus();
-    trigger = null;
-  });
+      dialog?.showModal();
+    })
+  );
+  dialog?.querySelector("[data-close]")?.addEventListener("click", () => dialog.close());
+  dialog?.addEventListener("click", (event) => event.target === dialog && dialog.close());
+  dialog?.addEventListener("close", () => trigger?.focus());
 </script>

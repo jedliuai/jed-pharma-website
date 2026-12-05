@@ -1,0 +1,42 @@
+---
+import { homePath, notesPath, site, topicPath, type Locale } from "@/config/site";
+import { t } from "@/i18n/ui";
+import { notesFor, topics } from "@/lib/notes";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = t(locale);
+const notes = await notesFor(locale);
+const usedTopics = topics.filter((topic) => notes.some((note) => note.data.topic === topic));
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div class="footer__brand">
+      <img src={site.logo} width="1075" height="539" alt="Jed" loading="lazy" />
+      <p>{copy.footer.line}</p>
+    </div>
+    <nav aria-label={copy.notes.title}>
+      <h2>{copy.notes.title}</h2>
+      <a href={notesPath(locale)}>{copy.notes.all}</a>
+      {usedTopics.map((topic) => <a href={topicPath(locale, topic)}>{copy.topics[topic].name}</a>)}
+      <a href={`${notesPath(locale)}rss.xml`}>{copy.notes.rss}</a>
+    </nav>
+    <nav aria-label={copy.nav.contact}>
+      <h2>{copy.nav.contact}</h2>
+      <a href={site.whatsapp} rel="noopener" target="_blank">WhatsApp</a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href={site.linkedin} rel="noopener me" target="_blank">LinkedIn</a>
+      <a href={site.contactCard} rel="noopener" target="_blank">{copy.footer.card}</a>
+    </nav>
+    <div class="footer__other">
+      <h2>{copy.footer.other}</h2>
+      <a href={site.personalSite} rel="me">{copy.footer.otherDesc}</a>
+    </div>
+  </div>
+  <div class="wrap footer__base">
+    <span>© {year} Jed Liu</span>
+    <a href={homePath(locale)}>jedliupharma.com</a>
+  </div>
+</footer>

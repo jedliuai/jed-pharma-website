@@ -1,0 +1,170 @@
+---
+import { Icon } from "astro-icon/components";
+import { render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import NoteList from "@/components/NoteList.astro";
+import { absolute, homePath, notePath, notesPath, site, topicPath, type Locale } from "@/config/site";
+import { t } from "@/i18n/ui";
+import { formatDate, isoDate, lastModified, readingMinutes, relatedNotes, translationOf, type Note } from "@/lib/notes";
+import { breadcrumbNode, faqNode } from "@/lib/schema";
+
+interface Props { note: Note }
+const { note } = Astro.props;
+const locale: Locale = note.locale;
+const c = t(locale);
+const { Content, headings } = await render(note);
+const toc = headings.filter((h) => h.depth === 2);
+const translation = await translationOf(note);
+const related = await relatedNotes(note);
+const path = notePath(locale, note.slug);
+const url = absolute(path);
+const data = note.data;
+const modified = lastModified(note);
+const minutes = readingMinutes(note.body, locale);
+const topicName = c.topics[data.topic].name;
+const alternates = { [locale]: path, ...(translation ? { [translation.locale]: notePath(translation.locale, translation.slug) } : {}) };
+
+const crumbs = [
+  { name: "Jed Liu", path: homePath(locale) },
+  { name: c.notes.title, path: notesPath(locale) },
+  { name: topicName, path: topicPath(locale, data.topic) },
+  { name: data.title, path }
+];
+
+const graph = [
+  {
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    headline: data.title,
+    description: data.description,
+    abstract: data.summary,
+    inLanguage: c.htmlLang,
+    datePublished: isoDate(data.date),
+    dateModified: isoDate(modified),
+    author: { "@id": site.personId, "@type": "Person", name: "Jed Liu", url: absolute(homePath(locale)) },
+    publisher: { "@id": site.personId },
+    image: absolute(site.ogImage[locale]),
+    articleSection: topicName,
+    keywords: data.tags.join(", "),
+    isPartOf: { "@id": `${absolute(notesPath(locale))}#blog` },
+    breadcrumb: { "@id": `${url}#breadcrumb` },
+    ...(data.sources.length ? { citation: data.sources.map((s) => ({ "@type": "CreativeWork", name: s.title, url: s.url })) } : {}),
+    ...(translation
+      ? { [locale === "zh" ? "translationOfWork" : "workTranslation"]: { "@id": `${absolute(notePath(translation.locale, translation.slug))}#article` } }
+      : {})
+  },
+  breadcrumbNode(url, crumbs),
+  ...(data.faq.length ? [faqNode(url, locale, data.faq)] : [])
+];
+---
+
+<Base
+  locale={locale}
+  path={path}
+  title={`${data.title} | Jed Liu`}
+  description={data.description}
+  alternates={alternates}
+  ogType="article"
+  graph={graph}
+  article={{ published: isoDate(data.date), modified: isoDate(modified), section: topicName, tags: data.tags }}
+  progress
+>
+  <article class="article">
+    <header class="wrap article__head">
+      <nav class="crumbs" aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}>
+        <a href={notesPath(locale)}>{c.notes.title}</a><span aria-hidden="true">/</span>
+        <a href={topicPath(locale, data.topic)}>{topicName}</a>
+      </nav>
+      <h1>{data.title}</h1>
+      <p class="article__meta">
+        <span>Jed Liu</span>
+        <span>{c.notes.published} <time datetime={isoDate(data.date)}>{formatDate(data.date, locale)}</time></span>
+        {data.updated && <span>{c.notes.updated} <time datetime={isoDate(data.updated)}>{formatDate(data.updated, locale)}</time></span>}
+        <span>{minutes} {c.notes.minRead}</span>
+        {translation && <a href={notePath(translation.locale, translation.slug)} hreflang={translation.locale === "zh" ? "zh-CN" : "en"}>{c.notes.readIn}</a>}
+      </p>
+    </header>
+
+    <div class="wrap article__grid">
+      <aside class="article__aside">
+        {toc.length > 1 && (
+          <nav class="toc" aria-label={c.notes.onThisPage}>
+            <p>{c.notes.onThisPage}</p>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </nav>
+        )}
+      </aside>
+
+      <div class="article__main">
+        <section class="answer" aria-label={c.notes.shortAnswer}>
+          <p class="answer__label">{c.notes.shortAnswer}</p>
+          <p>{data.summary}</p>
+        </section>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {data.faq.length > 0 && (
+          <section class="article__faq" aria-labelledby="article-faq">
+            <h2 id="article-faq">{c.notes.faq}</h2>
+            {data.faq.map((item) => <div><h3>{item.q}</h3><p>{item.a}</p></div>)}
+          </section>
+        )}
+
+        {data.sources.length > 0 && (
+          <section class="sources" aria-labelledby="sources">
+            <h2 id="sources">{c.notes.sources}</h2>
+            <ol>
+              {data.sources.map((s) => (
+                <li><a href={s.url} target="_blank" rel="noopener">{s.title}<Icon name="ph:arrow-up-right" aria-hidden="true" /></a>{s.note && <span>{s.note}</span>}</li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        <p class="fine article__disclaimer">{c.notes.disclaimer}</p>
+
+        <aside class="author">
+          <img src={site.portrait} width="1400" height="1400" alt="" loading="lazy" />
+          <div>
+            <p class="author__name">{c.notes.authorTitle}</p>
+            <p>{c.notes.authorBio}</p>
+            <p class="author__links">
+              <a href={homePath(locale)}>jedliupharma.com</a>
+              <a href={site.linkedin} rel="noopener me" target="_blank">LinkedIn</a>
+              <a href={`${homePath(locale)}#contact`}>{c.nav.contact}</a>
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="wrap related" aria-labelledby="related">
+      <h2 id="related">{c.notes.related}</h2>
+      <NoteList notes={related} locale={locale} />
+    </section>
+  )}
+</Base>
+
+<script>
+  // 目录高亮：当前视口上方 30% 处最近的一个小节
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (links.length) {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = innerHeight * 0.3;
+      let active = -1;
+      targets.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= line) active = i; });
+      links.forEach((a, i) => a.classList.toggle("is-active", i === active));
+    };
+    addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+    update();
+  }
+</script>

@@ -1,0 +1,49 @@
+---
+import { Icon } from "astro-icon/components";
+import { homePath, notesPath, site, type Locale } from "@/config/site";
+import { t } from "@/i18n/ui";
+
+interface Props { locale: Locale; switchHref: string }
+const { locale, switchHref } = Astro.props;
+const copy = t(locale);
+const home = homePath(locale);
+const current = Astro.url.pathname;
+const links = [
+  { href: `${home}#work`, label: copy.nav.work },
+  { href: `${home}#markets`, label: copy.nav.markets },
+  { href: notesPath(locale), label: copy.nav.notes, active: current.startsWith(notesPath(locale)) },
+  { href: `${home}#contact`, label: copy.nav.contact }
+];
+---
+
+<header class="header" data-header>
+  <div class="wrap header__inner">
+    <a class="brand" href={home} aria-label={copy.homeLabel}>
+      <img src={site.logo} width="1075" height="539" alt="Jed" />
+      <span class="brand__sub">{copy.brandSub}</span>
+    </a>
+    <nav class="nav" id="nav" aria-label={locale === "zh" ? "主导航" : "Main"}>
+      {links.map((link) => <a href={link.href} aria-current={link.active ? "page" : undefined}>{link.label}</a>)}
+      <a class="nav__lang" href={switchHref} hreflang={locale === "en" ? "zh-CN" : "en"} lang={locale === "en" ? "zh-CN" : "en"}>{copy.switchLabel}</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label={copy.menu}>
+      <Icon name="ph:list" class="i-open" aria-hidden="true" />
+      <Icon name="ph:x" class="i-close" aria-hidden="true" />
+    </button>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  const toggle = header?.querySelector<HTMLButtonElement>(".nav-toggle");
+  const setOpen = (open: boolean) => {
+    toggle?.setAttribute("aria-expanded", String(open));
+    header?.classList.toggle("is-open", open);
+  };
+  toggle?.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+  header?.querySelectorAll(".nav a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
+  const onScroll = () => header?.classList.toggle("is-scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+</script>

@@ -1,0 +1,10 @@
+---
+import NotesIndex from "@/components/NotesIndex.astro";
+import { notesFor, topics } from "@/lib/notes";
+export async function getStaticPaths() {
+  const notes = await notesFor("zh");
+  return topics.filter((topic) => notes.some((note) => note.data.topic === topic)).map((topic) => ({ params: { topic } }));
+}
+const { topic } = Astro.params;
+---
+<NotesIndex locale="zh" topic={topic as (typeof topics)[number]} />

@@ -1,6 +1,6 @@
 {
   "name": "jed-pharma-website",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.33.2",
@@ -12,11 +12,14 @@
     "check": "astro check",
     "seo:check": "node scripts/verify-seo.mjs",
     "indexnow": "node scripts/submit-indexnow.mjs",
-    "deploy": "pnpm dlx wrangler@4.120.1 pages deploy dist --project-name jed-pharma-website"
+    "deploy": "pnpm dlx wrangler@4.120.1 pages deploy dist --project-name jed-pharma-website",
+    "note": "node scripts/new-note.mjs",
+    "og": "node scripts/make-og.mjs"
   },
   "dependencies": {
-    "@iconify-json/ph": "1.2.2",
+    "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.3",
+    "@iconify-json/ph": "1.2.2",
     "astro": "7.2.0",
     "astro-icon": "1.1.5"
   },

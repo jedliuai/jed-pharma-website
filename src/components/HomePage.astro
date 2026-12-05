@@ -1,0 +1,258 @@
+---
+import { Icon } from "astro-icon/components";
+import Base from "@/layouts/Base.astro";
+import NoteList from "@/components/NoteList.astro";
+import { absolute, homePath, notesPath, site, type Locale } from "@/config/site";
+import { clocks, t } from "@/i18n/ui";
+import { notesFor } from "@/lib/notes";
+import { faqNode } from "@/lib/schema";
+import { profileModifiedAt } from "@/config/content-meta.mjs";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = t(locale);
+const path = homePath(locale);
+const url = absolute(path);
+const latest = (await notesFor(locale)).slice(0, 4);
+const zh = locale === "zh";
+const cockpit = ["balance", "value", "pareto"].map((name) => `/images/cockpit-${name}-demo${zh ? "" : "-en"}.webp`);
+
+const graph = [
+  {
+    "@type": "ProfilePage",
+    "@id": `${url}#webpage`,
+    url,
+    name: c.seo.title,
+    description: c.seo.description,
+    inLanguage: c.htmlLang,
+    dateModified: profileModifiedAt,
+    isPartOf: { "@id": `${site.origin}/#website` },
+    mainEntity: { "@id": site.personId },
+    primaryImageOfPage: { "@type": "ImageObject", url: absolute(site.portrait) }
+  },
+  faqNode(url, locale, c.faq.items)
+];
+---
+
+<Base locale={locale} path={path} title={c.seo.title} description={c.seo.description} alternates={{ en: "/", zh: "/zh/" }} ogType="profile" graph={graph}>
+  <!-- Hero -->
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero__text">
+      <h1 id="hero-title">
+        <span class="hero__who"><span class="dot" aria-hidden="true"></span>{c.hero.name}<span class="hero__role"> — {c.hero.role}</span></span>
+        <span class="hero__title">{c.hero.title}</span>
+      </h1>
+      <p class="hero__lede">{c.hero.lede}</p>
+      <div class="hero__actions">
+        {zh ? (
+          <a class="btn btn--solid" href="#contact" data-wechat><Icon name="ph:wechat-logo" aria-hidden="true" />{c.hero.primary}</a>
+        ) : (
+          <a class="btn btn--solid" href={site.whatsapp} target="_blank" rel="noopener"><Icon name="ph:whatsapp-logo" aria-hidden="true" />{c.hero.primary}</a>
+        )}
+        <a class="btn btn--line" href={`mailto:${site.email}`}><Icon name="ph:envelope-simple" aria-hidden="true" />{c.hero.secondary}</a>
+        <a class="link-arrow" href={notesPath(locale)}>{c.hero.tertiary}<Icon name="ph:arrow-right" aria-hidden="true" /></a>
+      </div>
+    </div>
+    <figure class="hero__photo">
+      <img src={site.portrait} width="1400" height="1400" alt={zh ? "Jed Liu 的照片" : "Portrait of Jed Liu"} fetchpriority="high" />
+      <figcaption><span class="dot" aria-hidden="true"></span>{c.hero.caption}</figcaption>
+    </figure>
+  </section>
+
+  <!-- Numbers -->
+  <section class="wrap metrics" aria-label={zh ? "工作数据" : "Numbers"}>
+    <dl class="metrics__list">
+      {c.metrics.map((m) => (
+        <div data-reveal>
+          <dt>{m.label}</dt>
+          <dd>{m.value}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="fine">{c.metricsNote}</p>
+  </section>
+
+  <!-- Work -->
+  <section class="section wrap" id="work" aria-labelledby="work-title">
+    <header class="section__head" data-reveal>
+      <p class="kicker">{c.work.kicker}</p>
+      <h2 id="work-title">{c.work.title}</h2>
+      <p class="section__intro">{c.work.intro}</p>
+    </header>
+    <ol class="work">
+      {c.work.items.map((item, i) => (
+        <li data-reveal>
+          <span class="work__n">0{i + 1}</span>
+          <h3>{item.title}</h3>
+          <p>{item.body}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="chain" data-reveal>
+      <p class="chain__label">{c.work.chainLabel}</p>
+      <ol class="chain__steps">
+        {c.work.chain.map((step) => <li>{step}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Markets -->
+  <section class="section section--ink" id="markets" aria-labelledby="markets-title">
+    <div class="wrap">
+      <header class="section__head" data-reveal>
+        <p class="kicker">{c.markets.kicker}</p>
+        <h2 id="markets-title">{c.markets.title}</h2>
+        <p class="section__intro">{c.markets.intro}</p>
+      </header>
+
+      <div class="board" data-reveal data-clocks data-locale={locale}>
+        <p class="board__label">{c.markets.boardLabel}</p>
+        <ul>
+          {clocks.map((clock) => (
+            <li class:list={["board__row", { "is-home": "home" in clock }]} data-tz={clock.tz}>
+              <span class="board__code">{clock.code}</span>
+              <span class="board__city">{clock.city[locale]}{"home" in clock && <em> · {c.markets.home}</em>}</span>
+              <span class="board__diff" data-diff></span>
+              <span class="board__time" data-time>--:--</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="regions">
+        {c.markets.regions.map((region) => (
+          <div data-reveal>
+            <h3>{region.name}</h3>
+            <p>{region.note}</p>
+          </div>
+        ))}
+        <div data-reveal>
+          <h3>{c.markets.productsTitle}</h3>
+          <ul class="products">
+            {c.markets.products.map((p) => <li><strong>{p.name}</strong> {p.detail}</li>)}
+          </ul>
+          <p class="fine">{c.markets.productsNote}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notes -->
+  {latest.length > 0 && (
+    <section class="section wrap" id="notes" aria-labelledby="notes-title">
+      <header class="section__head section__head--row" data-reveal>
+        <div>
+          <p class="kicker">{c.notes.kicker}</p>
+          <h2 id="notes-title">{c.notes.title}</h2>
+          <p class="section__intro">{c.notes.intro}</p>
+        </div>
+        <a class="link-arrow" href={notesPath(locale)}>{c.notes.all}<Icon name="ph:arrow-right" aria-hidden="true" /></a>
+      </header>
+      <NoteList notes={latest} locale={locale} />
+    </section>
+  )}
+
+  <!-- Tools -->
+  <section class="section wrap" id="tools" aria-labelledby="tools-title">
+    <header class="section__head" data-reveal>
+      <p class="kicker">{c.tools.kicker}</p>
+      <h2 id="tools-title">{c.tools.title}</h2>
+      <p class="section__intro">{c.tools.intro}</p>
+    </header>
+    <div class="tools">
+      <article class="tool" data-reveal>
+        <a class="tool__shot" href={site.quoteTool} target="_blank" rel="noopener">
+          <img src="/images/quote-tool-demo.webp" width="2028" height="1108" loading="lazy" alt={zh ? "报价计算器界面截图" : "Screenshot of the quote calculator"} />
+        </a>
+        <h3>{c.tools.items[0].title}</h3>
+        <p>{c.tools.items[0].body}</p>
+        <a class="link-arrow" href={site.quoteTool} target="_blank" rel="noopener">{c.tools.items[0].cta}<Icon name="ph:arrow-up-right" aria-hidden="true" /></a>
+      </article>
+      <article class="tool" data-reveal data-tabs>
+        <div class="tool__shot tool__shot--tabs">
+          {cockpit.map((src, i) => (
+            <img src={src} width="1800" height="876" loading="lazy" alt={`${c.tools.items[1].title} — ${c.tools.tabs[i]}`} hidden={i > 0} data-panel={i} />
+          ))}
+        </div>
+        <div class="tabs" role="group" aria-label={c.tools.items[1].title}>
+          {c.tools.tabs.map((tab, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-tab={i}>{tab}</button>)}
+        </div>
+        <h3>{c.tools.items[1].title}</h3>
+        <p>{c.tools.items[1].body}</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section wrap faq" id="faq" aria-labelledby="faq-title">
+    <header class="section__head" data-reveal>
+      <p class="kicker">{c.faq.kicker}</p>
+      <h2 id="faq-title">{c.faq.title}</h2>
+    </header>
+    <div class="faq__list">
+      {c.faq.items.map((item, i) => (
+        <details open={i === 0}>
+          <summary><h3>{item.q}</h3><span class="faq__icon" aria-hidden="true"></span></summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap contact__inner">
+      <div data-reveal>
+        <p class="kicker">{c.contact.kicker}</p>
+        <h2 id="contact-title">{c.contact.title}</h2>
+        <p class="contact__body">{c.contact.body}</p>
+        <p class="fine">{c.contact.note}</p>
+      </div>
+      <ul class="channels" data-reveal>
+        <li><a href={site.whatsapp} target="_blank" rel="noopener"><Icon name="ph:whatsapp-logo" aria-hidden="true" /><span>{c.contact.channels.whatsapp}</span><small>{site.phone}</small></a></li>
+        <li><a href="#contact" data-wechat><Icon name="ph:wechat-logo" aria-hidden="true" /><span>{c.contact.channels.wechat}</span><small>{site.phone}</small></a></li>
+        <li><a href={`mailto:${site.email}`}><Icon name="ph:envelope-simple" aria-hidden="true" /><span>{c.contact.channels.email}</span><small>{site.email}</small></a></li>
+        <li><a href={site.linkedin} target="_blank" rel="noopener me"><Icon name="ph:linkedin-logo" aria-hidden="true" /><span>{c.contact.channels.linkedin}</span><small>jed-liu-pharma</small></a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // 各市场当地时间，每 30 秒刷新
+  const board = document.querySelector<HTMLElement>("[data-clocks]");
+  if (board) {
+    const zh = board.dataset.locale === "zh";
+    const offset = (tz: string, now: Date) => {
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(now);
+      const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+      return (Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute")) - now.getTime()) / 3600000;
+    };
+    const tick = () => {
+      const now = new Date();
+      const home = offset("Asia/Shanghai", now);
+      board.querySelectorAll<HTMLElement>("[data-tz]").forEach((row) => {
+        const tz = row.dataset.tz!;
+        row.querySelector("[data-time]")!.textContent = new Intl.DateTimeFormat(zh ? "zh-CN" : "en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+        const diff = Math.round(offset(tz, now) - home);
+        const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" }).format(now));
+        row.classList.toggle("is-night", hour < 7 || hour >= 21);
+        row.querySelector("[data-diff]")!.textContent = diff === 0 ? "" : zh ? `${diff > 0 ? "早" : "晚"} ${Math.abs(diff)} 小时` : `${diff > 0 ? "+" : "−"}${Math.abs(diff)}h`;
+      });
+    };
+    tick();
+    setInterval(tick, 30000);
+  }
+
+  // 订单驾驶舱截图切换
+  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => {
+    const buttons = root.querySelectorAll<HTMLButtonElement>("[data-tab]");
+    const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
+    buttons.forEach((button) =>
+      button.addEventListener("click", () => {
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        panels.forEach((p) => (p.hidden = p.dataset.panel !== button.dataset.tab));
+      })
+    );
+  });
+</script>

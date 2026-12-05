@@ -1,0 +1,74 @@
+---
+import { Icon } from "astro-icon/components";
+import Base from "@/layouts/Base.astro";
+import NoteList from "@/components/NoteList.astro";
+import { absolute, homePath, notePath, notesPath, site, topicPath, type Locale } from "@/config/site";
+import { t } from "@/i18n/ui";
+import { allNotes, notesFor, topics, type Topic } from "@/lib/notes";
+import { blogNode, breadcrumbNode } from "@/lib/schema";
+
+interface Props { locale: Locale; topic?: Topic }
+const { locale, topic } = Astro.props;
+const c = t(locale);
+const other: Locale = locale === "en" ? "zh" : "en";
+const all = await notesFor(locale);
+const notes = topic ? all.filter((note) => note.data.topic === topic) : all;
+const usedTopics = topics.filter((item) => all.some((note) => note.data.topic === item));
+const path = topic ? topicPath(locale, topic) : notesPath(locale);
+const url = absolute(path);
+
+const title = topic ? `${c.topics[topic].name} — ${c.notes.indexTitle} | Jed Liu` : `${c.notes.indexTitle} | Jed Liu`;
+const description = topic ? `${c.topics[topic].blurb} ${locale === "zh" ? "Jed Liu 的医药外贸实操笔记。" : "Practical pharma export notes by Jed Liu."}` : c.notes.indexDescription;
+
+// 另一语言只有在真的有同类笔记时才互相标注
+const otherHas = topic ? (await allNotes()).some((note) => note.locale === other && note.data.topic === topic) : true;
+const alternates = { [locale]: path, ...(otherHas ? { [other]: topic ? topicPath(other, topic) : notesPath(other) } : {}) };
+
+const crumbs = [
+  { name: "Jed Liu", path: homePath(locale) },
+  { name: c.notes.title, path: notesPath(locale) },
+  ...(topic ? [{ name: c.topics[topic].name, path }] : [])
+];
+
+const graph = [
+  {
+    "@type": "CollectionPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: title,
+    description,
+    inLanguage: c.htmlLang,
+    isPartOf: { "@id": `${site.origin}/#website` },
+    breadcrumb: { "@id": `${url}#breadcrumb` },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: notes.map((note, i) => ({ "@type": "ListItem", position: i + 1, url: absolute(notePath(locale, note.slug)), name: note.data.title }))
+    }
+  },
+  ...(topic ? [] : [blogNode(locale)]),
+  breadcrumbNode(url, crumbs)
+];
+---
+
+<Base locale={locale} path={path} title={title} description={description} alternates={alternates} graph={graph}>
+  <section class="wrap page-head">
+    <nav class="crumbs" aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}>
+      {crumbs.slice(0, -1).map((crumb) => <><a href={crumb.path}>{crumb.name}</a><span aria-hidden="true">/</span></>)}
+      <span aria-current="page">{crumbs.at(-1)!.name}</span>
+    </nav>
+    <h1>{topic ? c.topics[topic].name : c.notes.title}</h1>
+    <p class="page-head__lede">{topic ? c.topics[topic].blurb : c.notes.intro}</p>
+    <div class="topics" role="list">
+      <a role="listitem" href={notesPath(locale)} aria-current={!topic ? "page" : undefined}>{c.notes.allTopics} <span>{all.length}</span></a>
+      {usedTopics.map((item) => (
+        <a role="listitem" href={topicPath(locale, item)} aria-current={topic === item ? "page" : undefined}>
+          {c.topics[item].name} <span>{all.filter((note) => note.data.topic === item).length}</span>
+        </a>
+      ))}
+      <a class="topics__rss" href={`${notesPath(locale)}rss.xml`}><Icon name="ph:rss-simple" aria-hidden="true" />{c.notes.rss}</a>
+    </div>
+  </section>
+  <section class="wrap page-body">
+    {notes.length ? <NoteList notes={notes} locale={locale} headingLevel="h2" /> : <p>{c.notes.empty}</p>}
+  </section>
+</Base>

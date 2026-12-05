@@ -1,0 +1,29 @@
+---
+import { Icon } from "astro-icon/components";
+import { notePath, type Locale } from "@/config/site";
+import { t } from "@/i18n/ui";
+import { formatDate, isoDate, type Note } from "@/lib/notes";
+
+interface Props { notes: Note[]; locale: Locale; headingLevel?: "h2" | "h3" }
+const { notes, locale, headingLevel = "h3" } = Astro.props;
+const c = t(locale);
+const Heading = headingLevel;
+---
+
+<ul class="notes">
+  {notes.map((note) => (
+    <li data-reveal>
+      <a class="note-row" href={notePath(locale, note.slug)}>
+        <span class="note-row__meta">
+          <time datetime={isoDate(note.data.date)}>{formatDate(note.data.date, locale)}</time>
+          <span class="note-row__topic">{c.topics[note.data.topic].name}</span>
+        </span>
+        <span class="note-row__body">
+          <Heading class="note-row__title">{note.data.title}</Heading>
+          <span class="note-row__desc">{note.data.description}</span>
+        </span>
+        <Icon name="ph:arrow-right" class="note-row__arrow" aria-hidden="true" />
+      </a>
+    </li>
+  ))}
+</ul>
