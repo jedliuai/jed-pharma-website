@@ -48,6 +48,8 @@ export const blogNode = (locale: Locale) => ({
 export const breadcrumbNode = (url: string, items: { name: string; path: string }[]) => ({
   "@type": "BreadcrumbList",
   "@id": `${url}#breadcrumb`,
+  // 列表本身也给个名字，否则 Search Console 的面包屑报告里显示成 "Unnamed item"
+  name: items.map((item) => item.name).join(" › "),
   itemListElement: items.map((item, index) => ({
     "@type": "ListItem",
     position: index + 1,

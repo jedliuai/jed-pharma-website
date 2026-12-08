@@ -17,7 +17,7 @@ if (!browser) throw new Error("Chrome / Edge not found");
 
 const pub = (p) => pathToFileURL(resolve("public", p)).href;
 const copy = {
-  en: { kicker: "Jed Liu — Pharmaceutical export", title: "Medicines made in China, to Latin America & Central Asia.", foot: "Quotes · Registration documents · Production · Shipping" },
+  en: { kicker: "Jed Liu — Pharmaceutical export", title: "Pharmaceuticals &amp; APIs<br>from China to<br>Latin America &amp;<br>Central Asia.", foot: "Quotes · Registration documents · Production · Shipping" },
   zh: { kicker: "Jed Liu · 医药外贸", title: "把国内工厂的药，<br>送到拉美和中亚。", foot: "报价 · 注册资料 · 生产跟进 · 发运单证" }
 };
 
@@ -32,7 +32,7 @@ for (const [lang, c] of Object.entries(copy)) {
   .logo{height:44px;width:auto;align-self:flex-start}
   .k{margin-top:56px;font-size:22px;font-weight:500;display:flex;align-items:center;gap:12px}
   .k i{width:10px;height:10px;border-radius:50%;background:#2659dc;display:block}
-  h1{margin-top:22px;font-family:N,"Noto Serif SC","Songti SC","Microsoft YaHei",serif;font-weight:${lang === "zh" ? 700 : 400};font-size:${lang === "zh" ? 68 : 66}px;line-height:${lang === "zh" ? 1.3 : 1.05};letter-spacing:${lang === "zh" ? "0" : "-0.02em"};max-width:${lang === "zh" ? "11em" : "13ch"};font-variation-settings:"opsz" 72}
+  h1{margin-top:22px;font-family:N,"Noto Serif SC","Songti SC","Microsoft YaHei",serif;font-weight:${lang === "zh" ? 700 : 400};font-size:${lang === "zh" ? 68 : 62}px;line-height:${lang === "zh" ? 1.3 : 1.05};letter-spacing:${lang === "zh" ? "0" : "-0.02em"};max-width:${lang === "zh" ? "11em" : "none"};font-variation-settings:"opsz" 72}
   .f{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;padding-right:48px;font-size:19px;color:#687185}
   .f b{color:#0e1b2e;font-weight:500}
   .r{position:relative;margin:40px 40px 40px 0;border-radius:8px;overflow:hidden;background:#0c1729}

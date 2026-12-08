@@ -27,7 +27,7 @@ export const ui = {
     hero: {
       name: "Jed Liu",
       role: "Pharmaceutical export, China",
-      title: "I help medicines made in China reach Latin America and Central Asia.",
+      title: "I help pharmaceuticals and APIs made in China reach Latin America and Central Asia.",
       lede:
         "Since 2021 I’ve handled the whole run: quoting, chasing registration documents, following production, and checking the shipping papers before the container leaves. Mostly sterile injectables, antibiotics and APIs — for buyers from Bogotá to Tashkent.",
       primary: "WhatsApp me",
@@ -50,7 +50,7 @@ export const ui = {
       kicker: "Work",
       title: "What the job actually is",
       intro:
-        "Selling medicine across borders is a small amount of selling and a large amount of getting the details right. Three things take up most of my week.",
+        "Selling pharmaceuticals across borders is a small amount of selling and a large amount of getting the details right. Three things take up most of my week.",
       items: [
         {
           title: "Quotes that survive the contract",
