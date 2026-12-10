@@ -82,6 +82,8 @@ const structuredData = {
     <script is:inline>document.documentElement.classList.add("js")</script>
   </head>
   <body data-locale={locale}>
+    {/* 关掉 Cloudflare 的邮箱混淆：它会把 mailto 改成 /cdn-cgi/l/email-protection，Google 抓到就是 404 */}
+    <Fragment set:html="<!--email_off-->" />
     <a class="skip" href="#main">{copy.skip}</a>
     {progress && <div class="progress" aria-hidden="true"><span data-progress></span></div>}
     <Header locale={locale} switchHref={switchHref} />
@@ -114,5 +116,6 @@ const structuredData = {
         update();
       }
     </script>
+    <Fragment set:html="<!--email_on-->" />
   </body>
 </html>
