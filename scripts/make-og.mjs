@@ -1,4 +1,4 @@
-// 生成社交分享图 public/og/og-en.png 与 og-zh.png（1200×630）。
+// 生成社交分享图 public/og/og-en.png、og-es.png 与 og-zh.png（1200×630）。
 // 用法：node scripts/make-og.mjs   需要本机装有 Chrome 或 Edge。
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -17,13 +17,14 @@ if (!browser) throw new Error("Chrome / Edge not found");
 
 const pub = (p) => pathToFileURL(resolve("public", p)).href;
 const copy = {
-  en: { kicker: "Jed Liu — Pharmaceutical export", title: "Pharmaceuticals &amp; APIs<br>from China to<br>Latin America &amp;<br>Central Asia.", foot: "Quotes · Registration documents · Production · Shipping" },
+  en: { kicker: "Jed Liu — Pharmaceutical export", title: "Finished pharmaceutical<br>products &amp; APIs from<br>China to Latin America<br>&amp; Central Asia.", foot: "Quotes · Registration documents · Production · Shipping" },
+  es: { kicker: "Jed Liu — Exportación farmacéutica", title: "Productos farmacéuticos<br>terminados e IFA de China<br>a América Latina<br>y Asia Central.", foot: "Cotizaciones · Registro sanitario · Producción · Embarques" },
   zh: { kicker: "Jed Liu · 医药外贸", title: "把国内工厂的药，<br>送到拉美和中亚。", foot: "报价 · 注册资料 · 生产跟进 · 发运单证" }
 };
 
 const dir = mkdtempSync(join(tmpdir(), "og-"));
 for (const [lang, c] of Object.entries(copy)) {
-  const html = `<!doctype html><html lang="${lang === "zh" ? "zh-CN" : "en"}"><meta charset="utf-8"><style>
+  const html = `<!doctype html><html lang="${lang === "zh" ? "zh-CN" : lang}"><meta charset="utf-8"><style>
   @font-face{font-family:N;src:url(${pub("fonts/Newsreader-Variable.woff2")}) format("woff2");font-weight:350 600}
   @font-face{font-family:P;src:url(${pub("fonts/IBMPlexSans-Variable.woff2")}) format("woff2");font-weight:100 700}
   *{margin:0;box-sizing:border-box}

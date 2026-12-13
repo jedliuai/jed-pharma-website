@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 import Base from "@/layouts/Base.astro";
 import NoteList from "@/components/NoteList.astro";
-import { absolute, homePath, notePath, notesPath, site, topicPath, type Locale } from "@/config/site";
+import { absolute, homePath, locales, notePath, notesPath, site, topicPath, type Locale } from "@/config/site";
 import { t } from "@/i18n/ui";
 import { allNotes, notesFor, topics, type Topic } from "@/lib/notes";
 import { blogNode, breadcrumbNode } from "@/lib/schema";
@@ -10,7 +10,6 @@ import { blogNode, breadcrumbNode } from "@/lib/schema";
 interface Props { locale: Locale; topic?: Topic }
 const { locale, topic } = Astro.props;
 const c = t(locale);
-const other: Locale = locale === "en" ? "zh" : "en";
 const all = await notesFor(locale);
 const notes = topic ? all.filter((note) => note.data.topic === topic) : all;
 const usedTopics = topics.filter((item) => all.some((note) => note.data.topic === item));
@@ -18,11 +17,15 @@ const path = topic ? topicPath(locale, topic) : notesPath(locale);
 const url = absolute(path);
 
 const title = topic ? `${c.topics[topic].name} — ${c.notes.indexTitle} | Jed Liu` : `${c.notes.indexTitle} | Jed Liu`;
-const description = topic ? `${c.topics[topic].blurb} ${locale === "zh" ? "Jed Liu 的医药外贸实操笔记。" : "Practical pharma export notes by Jed Liu."}` : c.notes.indexDescription;
+const description = topic ? `${c.topics[topic].blurb} ${c.notes.topicSuffix}` : c.notes.indexDescription;
 
-// 另一语言只有在真的有同类笔记时才互相标注
-const otherHas = topic ? (await allNotes()).some((note) => note.locale === other && note.data.topic === topic) : true;
-const alternates = { [locale]: path, ...(otherHas ? { [other]: topic ? topicPath(other, topic) : notesPath(other) } : {}) };
+// 其他语言只有在真的有（同类）笔记时才互相标注
+const everything = await allNotes();
+const alternates = Object.fromEntries(
+  locales
+    .filter((l) => l === locale || everything.some((note) => note.locale === l && (!topic || note.data.topic === topic)))
+    .map((l) => [l, topic ? topicPath(l, topic) : notesPath(l)])
+) as Partial<Record<Locale, string>>;
 
 const crumbs = [
   { name: "Jed Liu", path: homePath(locale) },
@@ -52,7 +55,7 @@ const graph = [
 
 <Base locale={locale} path={path} title={title} description={description} alternates={alternates} graph={graph}>
   <section class="wrap page-head">
-    <nav class="crumbs" aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}>
+    <nav class="crumbs" aria-label={c.a11y.breadcrumb}>
       {crumbs.slice(0, -1).map((crumb) => <><a href={crumb.path}>{crumb.name}</a><span aria-hidden="true">/</span></>)}
       <span aria-current="page">{crumbs.at(-1)!.name}</span>
     </nav>

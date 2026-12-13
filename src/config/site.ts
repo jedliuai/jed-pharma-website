@@ -1,9 +1,13 @@
-export type Locale = "en" | "zh";
-export const locales: Locale[] = ["en", "zh"];
+export type Locale = "en" | "es" | "zh";
+/** 顺序就是语言切换里的顺序。英文是默认语言（网址不带前缀），其他语言放在 /es/、/zh/ 下面 */
+export const locales: Locale[] = ["en", "es", "zh"];
+/** hreflang / html lang 用的语言代码 */
+export const hreflangs: Record<Locale, string> = { en: "en", es: "es", zh: "zh-CN" };
 
 export const site = {
   name: "Jed Liu — Pharmaceutical Export",
   nameZh: "Jed Liu · 医药外贸",
+  nameEs: "Jed Liu — Exportación farmacéutica",
   domain: "jedliupharma.com",
   origin: "https://jedliupharma.com",
   // 两个站共用同一个人物身份，搜索引擎据此知道是同一个人
@@ -27,13 +31,15 @@ export const site = {
   portrait: "/brand/jed-portrait.webp",
   logo: "/brand/jed-logo-transparent.png",
   wechatCard: "/brand/jed-wechat-card.jpg",
-  ogImage: { en: "/og/og-en.png", zh: "/og/og-zh.png" }
+  ogImage: { en: "/og/og-en.png", es: "/og/og-es.png", zh: "/og/og-zh.png" }
 } as const;
 
+export const siteName = (locale: Locale) => ({ en: site.name, es: site.nameEs, zh: site.nameZh })[locale];
+
 /** 首页路径 */
-export const homePath = (locale: Locale) => (locale === "zh" ? "/zh/" : "/");
+export const homePath = (locale: Locale) => (locale === "en" ? "/" : `/${locale}/`);
 /** 笔记列表路径 */
-export const notesPath = (locale: Locale) => (locale === "zh" ? "/zh/notes/" : "/notes/");
+export const notesPath = (locale: Locale) => `${homePath(locale)}notes/`;
 export const notePath = (locale: Locale, slug: string) => `${notesPath(locale)}${slug}/`;
 export const topicPath = (locale: Locale, topic: string) => `${notesPath(locale)}topic/${topic}/`;
 export const absolute = (path: string) => new URL(path, site.origin).toString();

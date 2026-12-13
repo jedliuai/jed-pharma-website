@@ -1,8 +1,8 @@
 import type { Locale } from "@/config/site";
 
 /* ---------------------------------------------------------------
-   全站文案都在这里。中英文分开写，不是互相直译：
-   英文写给海外客户，中文写给国内同行和合作方。
+   全站文案都在这里。三种语言分开写，不是互相直译：
+   英文写给海外客户，西语写给拉美客户，中文写给国内同行和合作方。
 ---------------------------------------------------------------- */
 
 export const ui = {
@@ -10,13 +10,29 @@ export const ui = {
     lang: "en",
     htmlLang: "en",
     ogLocale: "en_US",
-    switchLabel: "中文",
+    langName: "English",
+    short: "EN",
     skip: "Skip to content",
     nav: { work: "Work", markets: "Markets", notes: "Notes", contact: "Contact" },
     menu: "Menu",
     close: "Close",
     homeLabel: "Jed Liu — home",
     brandSub: "Pharma export",
+    a11y: {
+      mainNav: "Main",
+      language: "Language",
+      breadcrumb: "Breadcrumb",
+      numbers: "Numbers",
+      portrait: "Portrait of Jed Liu",
+      quoteShot: "Screenshot of the quote calculator",
+      wechatCard: "Jed Liu WeChat contact card"
+    },
+
+    person: {
+      jobTitle: "Pharmaceutical export professional",
+      alternateName: ["Jed"],
+      knowsAbout: ["Pharmaceutical export", "Active pharmaceutical ingredients (APIs)", "Finished dosage forms", "Pharmaceutical registration document coordination", "Export documentation and shipping", "Latin American pharmaceutical markets", "Central Asia and CIS pharmaceutical markets", "AI and automation in trade workflows"]
+    },
 
     seo: {
       title: "Jed Liu | Pharmaceutical Export from China to Latin America & Central Asia",
@@ -27,7 +43,7 @@ export const ui = {
     hero: {
       name: "Jed Liu",
       role: "Pharmaceutical export, China",
-      title: "I help pharmaceuticals and APIs made in China reach Latin America and Central Asia.",
+      title: "I help finished pharmaceutical products and APIs made in China reach Latin America and Central Asia.",
       lede:
         "Since 2021 I’ve handled the whole run: quoting, chasing registration documents, following production, and checking the shipping papers before the container leaves. Mostly sterile injectables, antibiotics and APIs — for buyers from Bogotá to Tashkent.",
       primary: "WhatsApp me",
@@ -38,7 +54,7 @@ export const ui = {
 
     metrics: [
       { value: "5+", label: "years in pharma export" },
-      { value: "50+", label: "customer accounts" },
+      { value: "50+", label: "client companies" },
       { value: "10+", label: "markets" },
       { value: "US$32M+", label: "contract value handled" },
       { value: "80+", label: "FDFs and APIs worked on" }
@@ -112,7 +128,8 @@ export const ui = {
       sources: "Sources",
       faq: "Questions",
       related: "More notes",
-      readIn: "Read in Chinese",
+      alsoIn: "Also in",
+      topicSuffix: "Practical pharma export notes by Jed Liu.",
       authorTitle: "Written by Jed Liu",
       authorBio:
         "I work on pharmaceutical exports from China to Latin America and Central Asia — quotes, registration documents, production and shipping. These notes are what I’d tell a colleague.",
@@ -207,17 +224,261 @@ export const ui = {
     }
   },
 
+  /* 西语：写给拉美客户。用拉美中性西语、对客户称 usted，
+     术语按拉美药监的说法：IFA（原料药）、producto terminado（制剂）、registro sanitario、
+     Asuntos Regulatorios、BPM、cotización、lista de empaque、presentación。 */
+  es: {
+    lang: "es",
+    htmlLang: "es",
+    ogLocale: "es_LA",
+    langName: "Español",
+    short: "ES",
+    skip: "Saltar al contenido",
+    nav: { work: "Trabajo", markets: "Mercados", notes: "Notas", contact: "Contacto" },
+    menu: "Menú",
+    close: "Cerrar",
+    homeLabel: "Jed Liu — inicio",
+    brandSub: "Exportación farmacéutica",
+    a11y: {
+      mainNav: "Navegación principal",
+      language: "Idioma",
+      breadcrumb: "Ruta de navegación",
+      numbers: "Cifras",
+      portrait: "Foto de Jed Liu",
+      quoteShot: "Captura de la calculadora de cotizaciones",
+      wechatCard: "Código QR de la tarjeta de WeChat de Jed Liu"
+    },
+
+    person: {
+      jobTitle: "Profesional de exportación farmacéutica",
+      alternateName: ["Jed"],
+      knowsAbout: ["Exportación farmacéutica", "Ingredientes farmacéuticos activos (IFA)", "Productos farmacéuticos terminados", "Coordinación de documentos para registro sanitario", "Documentos de exportación y embarques", "Mercado farmacéutico de América Latina", "Mercado farmacéutico de Asia Central y la CEI", "IA y automatización en el comercio exterior"]
+    },
+
+    seo: {
+      title: "Jed Liu | Exportación farmacéutica de China a América Latina y Asia Central",
+      description:
+        "Jed Liu trabaja en exportación farmacéutica desde China: cotizaciones, documentos de registro sanitario, producción y embarques para América Latina y Asia Central."
+    },
+
+    hero: {
+      name: "Jed Liu",
+      role: "Exportación farmacéutica, China",
+      title: "Ayudo a que productos farmacéuticos terminados e IFA fabricados en China lleguen a América Latina y Asia Central.",
+      lede:
+        "Desde 2021 me encargo de todo el proceso: cotizar, conseguir los documentos para el registro sanitario, seguir la producción y revisar los documentos de embarque antes de que salga el contenedor. Sobre todo inyectables estériles, antibióticos e IFA, para clientes desde Bogotá hasta Taskent.",
+      primary: "Escríbame por WhatsApp",
+      secondary: "Correo",
+      tertiary: "Leer mis notas",
+      caption: "Trabajo desde China."
+    },
+
+    metrics: [
+      { value: "5+", label: "años en exportación farmacéutica" },
+      { value: "50+", label: "empresas clientes" },
+      { value: "10+", label: "mercados" },
+      { value: "US$32M+", label: "en contratos gestionados" },
+      { value: "80+", label: "productos terminados e IFA" }
+    ],
+    metricsNote:
+      "Registros personales redondeados desde 2021: operaciones que gestioné o coordiné. No son ingresos ni cifras de ningún empleador.",
+
+    work: {
+      kicker: "Trabajo",
+      title: "En qué consiste realmente el trabajo",
+      intro:
+        "Vender productos farmacéuticos a otro país es poco de venta y mucho de cuidar los detalles. Tres cosas ocupan la mayor parte de mi semana.",
+      items: [
+        {
+          title: "Cotizaciones que resisten el contrato",
+          body: "Especificación, presentación, vida útil, Incoterms y plazo de entrega. Los dejo definidos antes de enviar un precio, para que el contrato no vuelva a abrirlo todo."
+        },
+        {
+          title: "Documentos para el registro sanitario",
+          body: "Su área de Asuntos Regulatorios pregunta y el área de Calidad de la fábrica responde. Yo estoy en medio: sigo cada documento y cada versión —la mayoría en formato CTD— y evito que las preguntas den vueltas."
+        },
+        {
+          title: "De la planta al puerto",
+          body: "Programación de lotes, liberación y autorización de despacho, booking y documentos. Sigo el pedido hasta que la factura comercial, la lista de empaque y el certificado de análisis (CoA) coincidan con la carga."
+        }
+      ],
+      chainLabel: "Una sola persona, toda la cadena",
+      chain: ["Consulta", "Cotización", "Registro", "Contrato", "Producción", "Embarque", "Entrega"]
+    },
+
+    markets: {
+      kicker: "Mercados",
+      title: "Dónde están mis clientes",
+      intro:
+        "La mayoría de mis clientes en América Latina van de 11 a 14 horas detrás de China. Cuando empieza mi mañana, en Bogotá todavía no ha terminado el día anterior. Taskent va solo tres horas detrás.",
+      boardLabel: "Hora local",
+      home: "Yo",
+      regions: [
+        {
+          name: "América Latina",
+          note: "Primero va el registro sanitario, y toma tiempo. Las relaciones comerciales duran años; por eso, cuando no estoy seguro, digo «déjeme confirmarlo» en lugar de prometer."
+        },
+        {
+          name: "Asia Central / CEI",
+          note: "Las preguntas técnicas llegan temprano y con detalle. El suministro tiene que ser realista antes de que lo demás avance."
+        }
+      ],
+      productsTitle: "Con qué he trabajado",
+      products: [
+        { name: "Productos terminados", detail: "Inyectables estériles, antibióticos y otras formas farmacéuticas" },
+        { name: "IFA (principios activos)", detail: "Con su documentación técnica y de calidad" }
+      ],
+      productsNote:
+        "Esto es experiencia, no un catálogo. La disponibilidad, el estado del registro y las especificaciones se confirman siempre proyecto por proyecto."
+    },
+
+    notes: {
+      kicker: "Notas",
+      title: "Notas de campo",
+      intro: "Notas prácticas sobre exportación farmacéutica: qué reviso, dónde suelen fallar las cosas y cómo lo manejaría yo.",
+      all: "Todas las notas",
+      indexTitle: "Notas de campo sobre exportación farmacéutica",
+      indexDescription:
+        "Notas prácticas de Jed Liu sobre exportación farmacéutica desde China: cotizaciones, registro sanitario, embarques y mercados de América Latina y Asia Central.",
+      allTopics: "Todas",
+      shortAnswer: "Respuesta corta",
+      onThisPage: "En esta página",
+      published: "Publicado",
+      updated: "Actualizado",
+      minRead: "min de lectura",
+      sources: "Fuentes",
+      faq: "Preguntas",
+      related: "Más notas",
+      alsoIn: "También en",
+      topicSuffix: "Notas prácticas de exportación farmacéutica de Jed Liu.",
+      authorTitle: "Escrito por Jed Liu",
+      authorBio:
+        "Trabajo en exportación farmacéutica desde China hacia América Latina y Asia Central: cotizaciones, documentos de registro, producción y embarques. Estas notas son lo que le contaría a un colega.",
+      disclaimer:
+        "Notas generales de negocio, no asesoría legal ni regulatoria. Los ejemplos son ilustrativos. Confirme siempre los requisitos con la autoridad sanitaria competente y con profesionales calificados.",
+      empty: "Todavía no hay notas en este tema.",
+      rss: "RSS",
+      back: "Todas las notas",
+      topicPrefix: "Notas sobre"
+    },
+
+    topics: {
+      commercial: { name: "Cotizaciones y contratos", blurb: "Consultas, precios, condiciones y los detalles que evitan reabrir un contrato." },
+      registration: { name: "Registro sanitario", blurb: "Solicitudes de documentos del dossier, control de versiones y trabajo con Asuntos Regulatorios." },
+      logistics: { name: "Embarques y documentos", blurb: "Liberación, booking, documentos de exportación y la entrega al comprador." },
+      markets: { name: "Mercados", blurb: "Lo que veo en América Latina, Asia Central/CEI y del lado de los fabricantes chinos." },
+      tools: { name: "IA y herramientas", blurb: "Software, automatización e IA que de verdad uso en el trabajo de exportación." }
+    },
+
+    tools: {
+      kicker: "Herramientas",
+      title: "Herramientas que hice para mí",
+      intro: "Gran parte de este trabajo se hacía en hojas de cálculo. Así que programé dos herramientas.",
+      items: [
+        {
+          title: "Calculadora de cotizaciones y proformas",
+          body: "Cantidades, unidades, precios y totales calculados línea por línea, con un paso de revisión antes de que algo llegue al cliente.",
+          cta: "Probarla"
+        },
+        {
+          title: "Panel de pedidos",
+          body: "Saldos de clientes, valor por cliente y concentración en una sola pantalla. Las capturas usan empresas inventadas y datos sintéticos.",
+          cta: "Ver pantallas"
+        }
+      ],
+      tabs: ["Saldos", "Valor por cliente", "Concentración"]
+    },
+
+    faq: {
+      kicker: "Preguntas",
+      title: "Respuestas directas",
+      items: [
+        {
+          q: "¿A qué se dedica Jed Liu?",
+          a: "Trabajo en exportación farmacéutica desde China. En un pedido típico me encargo de la comunicación con el cliente, la cotización, la coordinación de documentos para el registro sanitario, el seguimiento de la producción, los documentos de embarque y la entrega."
+        },
+        {
+          q: "¿Qué mercados atiende?",
+          a: "Principalmente América Latina —Colombia, Venezuela, México, Perú, Paraguay, Chile y Honduras— y Asia Central/CEI, incluidos Uzbekistán y mercados cercanos. Trabajo desde China."
+        },
+        {
+          q: "¿Con qué productos farmacéuticos trabaja?",
+          a: "Con productos terminados, incluidos inyectables estériles y antibióticos, y con IFA (principios activos) junto con su documentación técnica y de calidad. Es mi experiencia, no una lista de productos vigente."
+        },
+        {
+          q: "¿Puede ayudar con los documentos para el registro sanitario?",
+          a: "Sí, en la parte de coordinación: llevo el control de lo que pidió su área de Asuntos Regulatorios o la autoridad sanitaria, consigo la respuesta del equipo técnico del fabricante y mantengo cada versión en orden. La mayoría de los dossiers que manejo están en formato CTD. Las decisiones regulatorias quedan a cargo de profesionales regulatorios calificados."
+        },
+        {
+          q: "¿Cómo usa la IA en la exportación?",
+          a: "Para las partes repetitivas: cotizaciones, borradores de contrato, seguimiento de pedidos y noticias del sector. Las relaciones, el criterio y las confirmaciones finales las sigue haciendo una persona: yo."
+        },
+        {
+          q: "¿Es el sitio de un fabricante o una oferta de productos?",
+          a: "No. Es mi sitio web personal. Nada de lo que aparece aquí es una oferta; la disponibilidad, el estado del registro, las especificaciones y las condiciones se confirman proyecto por proyecto."
+        }
+      ]
+    },
+
+    contact: {
+      kicker: "Contacto",
+      title: "¿Tiene un producto o un mercado en mente?",
+      body: "Cuénteme el país, el producto y en qué punto está detenido. Con unas líneas basta.",
+      note: "Por favor, no envíe dossiers, contratos ni precios en el primer mensaje.",
+      channels: { whatsapp: "WhatsApp", email: "Correo", wechat: "WeChat", linkedin: "LinkedIn" },
+      wechatTitle: "Agrégueme en WeChat",
+      wechatBody: "Escanee la tarjeta o agregue el número de abajo. Una línea sobre su proyecto me ayuda a responder con contexto."
+    },
+
+    footer: {
+      line: "Sitio web personal de Jed Liu. No es el sitio de un fabricante y nada de lo que aparece aquí es una oferta de productos.",
+      other: "Mi otro sitio",
+      otherDesc: "jedliuai.com — cómo uso la IA en el trabajo",
+      card: "Tarjeta de contacto"
+    },
+
+    notFound: {
+      title: "Esta página no pasó la aduana.",
+      body: "Puede que el enlace sea antiguo. Las notas se mudaron hace poco a una nueva dirección.",
+      home: "Volver al inicio",
+      notes: "Ver las notas"
+    },
+
+    /** 浏览器语言是西语、但打开的是英文/中文页时，顶部出现的提示条 */
+    suggest: {
+      text: "¿Prefiere leer en español?",
+      cta: "Ver en español",
+      dismiss: "Cerrar"
+    }
+  },
+
   zh: {
     lang: "zh",
     htmlLang: "zh-CN",
     ogLocale: "zh_CN",
-    switchLabel: "EN",
+    langName: "中文",
+    short: "中文",
     skip: "跳到正文",
     nav: { work: "工作", markets: "市场", notes: "笔记", contact: "联系" },
     menu: "菜单",
     close: "关闭",
     homeLabel: "Jed Liu 医药外贸首页",
     brandSub: "医药外贸",
+    a11y: {
+      mainNav: "主导航",
+      language: "语言",
+      breadcrumb: "面包屑",
+      numbers: "工作数据",
+      portrait: "Jed Liu 的照片",
+      quoteShot: "报价计算器界面截图",
+      wechatCard: "Jed Liu 微信名片二维码"
+    },
+
+    person: {
+      jobTitle: "医药外贸从业者",
+      alternateName: ["Jed", "杰德"],
+      knowsAbout: ["医药外贸", "药品出口", "原料药与制剂出口", "药品注册资料协调", "医药出口单证与发运", "拉丁美洲医药市场", "中亚/CIS 医药市场", "外贸工作中的 AI 与自动化"]
+    },
 
     seo: {
       title: "Jed Liu｜医药外贸：中国药品出口拉美与中亚",
@@ -239,7 +500,7 @@ export const ui = {
 
     metrics: [
       { value: "5+", label: "年医药外贸" },
-      { value: "50+", label: "个客户账户" },
+      { value: "50+", label: "家客户公司" },
       { value: "10+", label: "个市场" },
       { value: "US$32M+", label: "经手合同金额" },
       { value: "80+", label: "种制剂与原料药" }
@@ -308,7 +569,8 @@ export const ui = {
       sources: "参考资料",
       faq: "常见问题",
       related: "更多笔记",
-      readIn: "Read in English",
+      alsoIn: "其他语言",
+      topicSuffix: "Jed Liu 的医药外贸实操笔记。",
       authorTitle: "作者 Jed Liu",
       authorBio: "做中国药品出口，市场在拉美和中亚：报价、注册资料、生产和发运。这些笔记，是我会讲给同事听的那些话。",
       disclaimer: "这是一般性的业务经验，不构成法律或注册法规意见。文中例子为示意。具体要求请以主管机构和专业人员的意见为准。",
@@ -407,13 +669,13 @@ export const t = (locale: Locale) => ui[locale];
 
 /** 首页上显示的市场时钟（IANA 时区） */
 export const clocks = [
-  { code: "CN", city: { en: "China", zh: "中国" }, tz: "Asia/Shanghai", home: true },
-  { code: "UZ", city: { en: "Tashkent", zh: "塔什干" }, tz: "Asia/Tashkent" },
-  { code: "CL", city: { en: "Santiago", zh: "圣地亚哥" }, tz: "America/Santiago" },
-  { code: "PY", city: { en: "Asunción", zh: "亚松森" }, tz: "America/Asuncion" },
-  { code: "VE", city: { en: "Caracas", zh: "加拉加斯" }, tz: "America/Caracas" },
-  { code: "CO", city: { en: "Bogotá", zh: "波哥大" }, tz: "America/Bogota" },
-  { code: "PE", city: { en: "Lima", zh: "利马" }, tz: "America/Lima" },
-  { code: "MX", city: { en: "Mexico City", zh: "墨西哥城" }, tz: "America/Mexico_City" },
-  { code: "HN", city: { en: "Tegucigalpa", zh: "特古西加尔巴" }, tz: "America/Tegucigalpa" }
+  { code: "CN", city: { en: "China", es: "China", zh: "中国" }, tz: "Asia/Shanghai", home: true },
+  { code: "UZ", city: { en: "Tashkent", es: "Taskent", zh: "塔什干" }, tz: "Asia/Tashkent" },
+  { code: "CL", city: { en: "Santiago", es: "Santiago", zh: "圣地亚哥" }, tz: "America/Santiago" },
+  { code: "PY", city: { en: "Asunción", es: "Asunción", zh: "亚松森" }, tz: "America/Asuncion" },
+  { code: "VE", city: { en: "Caracas", es: "Caracas", zh: "加拉加斯" }, tz: "America/Caracas" },
+  { code: "CO", city: { en: "Bogotá", es: "Bogotá", zh: "波哥大" }, tz: "America/Bogota" },
+  { code: "PE", city: { en: "Lima", es: "Lima", zh: "利马" }, tz: "America/Lima" },
+  { code: "MX", city: { en: "Mexico City", es: "Ciudad de México", zh: "墨西哥城" }, tz: "America/Mexico_City" },
+  { code: "HN", city: { en: "Tegucigalpa", es: "Tegucigalpa", zh: "特古西加尔巴" }, tz: "America/Tegucigalpa" }
 ] as const;

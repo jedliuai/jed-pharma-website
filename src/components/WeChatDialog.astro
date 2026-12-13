@@ -13,7 +13,7 @@ const copy = t(locale);
     <button class="dialog__close" type="button" aria-label={copy.close} data-close><Icon name="ph:x" aria-hidden="true" /></button>
     <h2 id="wechat-title">{copy.contact.wechatTitle}</h2>
     <p>{copy.contact.wechatBody}</p>
-    <img src={site.wechatCard} width="888" height="1134" loading="lazy" alt={locale === "zh" ? "Jed Liu 微信名片二维码" : "Jed Liu WeChat contact card"} />
+    <img src={site.wechatCard} width="888" height="1134" loading="lazy" alt={copy.a11y.wechatCard} />
     <p class="dialog__number">{site.phone}</p>
   </div>
 </dialog>

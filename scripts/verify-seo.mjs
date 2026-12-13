@@ -39,7 +39,7 @@ for (const [route, html] of pages) {
   const meta = tags(html, "meta");
   const links = tags(html, "link");
   const lang = tags(html, "html")[0]?.lang;
-  const expectLang = route.startsWith("/zh/") ? "zh-CN" : "en";
+  const expectLang = route.startsWith("/zh/") ? "zh-CN" : route.startsWith("/es/") ? "es" : "en";
   if (lang !== expectLang) fail(route, `html lang is "${lang}", expected "${expectLang}"`);
 
   const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
@@ -49,9 +49,9 @@ for (const [route, html] of pages) {
   const title = strip(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "");
   const description = meta.find((m) => m.name === "description")?.content ?? "";
   if (!title) fail(route, "missing <title>");
-  if (title.length > (expectLang === "en" ? 90 : 60)) warn(route, `title is long (${title.length} chars) and may be cut off in search results`);
+  if (title.length > (expectLang === "zh-CN" ? 60 : 90)) warn(route, `title is long (${title.length} chars) and may be cut off in search results`);
   if (description.length < 30) fail(route, "meta description missing or too short");
-  if (description.length > (expectLang === "en" ? 170 : 110)) warn(route, `description is long (${description.length} chars)`);
+  if (description.length > (expectLang === "zh-CN" ? 110 : 170)) warn(route, `description is long (${description.length} chars)`);
   if (titles.has(title)) fail(route, `duplicate title with ${titles.get(title)}`);
   if (descriptions.has(description)) fail(route, `duplicate description with ${descriptions.get(description)}`);
   titles.set(title, route);
@@ -131,7 +131,7 @@ for (const route of pages.keys()) {
   if (!sitemap.includes(`<loc>${origin}${route}</loc>`)) fail(route, "not in sitemap");
   if (/\/notes\/(?!topic\/)[^/]+\/$/.test(route) && !llms.includes(`${origin}${route}`)) fail(route, "article missing from llms.txt");
 }
-for (const feed of ["notes/rss.xml", "zh/notes/rss.xml", "llms-full.txt", "robots.txt"]) {
+for (const feed of ["notes/rss.xml", "es/notes/rss.xml", "zh/notes/rss.xml", "llms-full.txt", "robots.txt"]) {
   if (!(await exists(feed))) fail("/", `${feed} missing`);
 }
 if (await exists("404.html").then((ok) => ok) && sitemap.includes("404")) fail("/", "404 page is in sitemap");

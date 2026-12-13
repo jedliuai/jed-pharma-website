@@ -6,10 +6,12 @@ import { contentUpdatedAt } from "@/config/content-meta.mjs";
 /* 给 AI 搜索和大模型看的站点摘要。每次构建自动生成，新文章会自动出现在这里。 */
 export async function GET() {
   const en = t("en");
+  const es = t("es");
   const zh = t("zh");
   const enNotes = await notesFor("en");
+  const esNotes = await notesFor("es");
   const zhNotes = await notesFor("zh");
-  const latest = [...enNotes, ...zhNotes].map(lastModified).sort((a, b) => b.valueOf() - a.valueOf())[0];
+  const latest = [...enNotes, ...esNotes, ...zhNotes].map(lastModified).sort((a, b) => b.valueOf() - a.valueOf())[0];
   const updated = latest && isoDate(latest) > contentUpdatedAt ? isoDate(latest) : contentUpdatedAt;
 
   const list = (notes: typeof enNotes) =>
@@ -28,14 +30,20 @@ This is a personal professional website. It is not a manufacturer's website and 
 ## Key pages
 
 - [English profile](${site.origin}/)
+- [Perfil en español](${site.origin}/es/)
 - [中文介绍](${site.origin}/zh/)
 - [Field notes (English)](${site.origin}/notes/)
+- [Notas de campo (español)](${site.origin}/es/notes/)
 - [业务笔记（中文）](${site.origin}/zh/notes/)
 - [Full text of all notes, for language models](${site.origin}/llms-full.txt)
 
 ## Field notes (English)
 
 ${list(enNotes)}
+
+## Notas de campo (español)
+
+${list(esNotes)}
 
 ## 业务笔记（中文）
 
@@ -50,6 +58,12 @@ ${en.metricsNote}
 ## FAQ
 
 ${en.faq.items.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+## Resumen en español
+
+${es.seo.description}
+
+${es.faq.items.map((f) => `**${f.q}** ${f.a}`).join("\n\n")}
 
 ## 中文摘要
 

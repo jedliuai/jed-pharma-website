@@ -1,6 +1,6 @@
 # jed-pharma-website
 
-Jed Liu 的医药外贸个人网站 [jedliupharma.com](https://jedliupharma.com/)：英文为默认语言，`/zh/` 为中文。首页是个人介绍，`/notes/` 是医药出口的实操笔记，用来做长尾搜索和 AI 搜索（GEO）。
+Jed Liu 的医药外贸个人网站 [jedliupharma.com](https://jedliupharma.com/)：英文为默认语言，`/es/` 为西班牙语（写给拉美客户），`/zh/` 为中文。首页是个人介绍，`/notes/` 是医药出口的实操笔记，用来做长尾搜索和 AI 搜索（GEO）。
 
 它是个人职业网站，不代表任何雇主或制药企业。
 
@@ -18,8 +18,8 @@ pnpm note zh 网址名 "标题"
 
 | 位置 | 内容 |
 |---|---|
-| `src/content/notes/en/`、`zh/` | 笔记（Markdown）。同名文件 = 互为译文 |
-| `src/i18n/ui.ts` | 全站中英文文案（首页、导航、问答、页脚） |
+| `src/content/notes/en/`、`es/`、`zh/` | 笔记（Markdown）。同名文件 = 互为译文 |
+| `src/i18n/ui.ts` | 全站英 / 西 / 中文案（首页、导航、问答、页脚）。西语术语约定写在 es 段开头 |
 | `src/config/site.ts` | 联系方式、社媒、域名 |
 | `src/config/content-meta.mjs` | 首页个人介绍的修改时间（内容真改了才动） |
 | `src/components/` | 页面组件：首页、笔记列表、笔记页、页头页脚 |
@@ -34,7 +34,8 @@ pnpm note zh 网址名 "标题"
 - 每页：标题、描述、canonical、hreflang（只链接真实存在的译文）、Open Graph / Twitter 分享图。
 - 结构化数据：统一人物身份 `https://jedliuai.com/#person`；首页 ProfilePage + FAQPage；笔记 BlogPosting + BreadcrumbList（可选 FAQPage）；列表页 CollectionPage / Blog。
 - 站点地图 `sitemap-index.xml`，每篇文章用自己的更新时间做 lastmod。
-- RSS：`/notes/rss.xml`、`/zh/notes/rss.xml`。
+- RSS：`/notes/rss.xml`、`/es/notes/rss.xml`、`/zh/notes/rss.xml`。
+- 浏览器语言是西语的访客打开英文 / 中文页时，底部出现「Ver en español」提示（不自动跳转）。
 - `/llms.txt`（站点摘要 + 全部笔记清单）与 `/llms-full.txt`（全部笔记全文）。
 - 旧地址 `/guides/*` 在 `public/_redirects` 里 301 到 `/notes/*`。
 

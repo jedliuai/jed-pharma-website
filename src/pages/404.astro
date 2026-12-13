@@ -2,6 +2,7 @@
 import Base from "@/layouts/Base.astro";
 import { t } from "@/i18n/ui";
 const en = t("en");
+const es = t("es");
 const zh = t("zh");
 ---
 
@@ -10,10 +11,12 @@ const zh = t("zh");
     <p class="kicker">404</p>
     <h1>{en.notFound.title}</h1>
     <p>{en.notFound.body}</p>
+    <p lang="es">{es.notFound.title} {es.notFound.body}</p>
     <p lang="zh-CN">{zh.notFound.title} {zh.notFound.body}</p>
     <div class="hero__actions">
       <a class="btn btn--solid" href="/">{en.notFound.home}</a>
       <a class="btn btn--line" href="/notes/">{en.notFound.notes}</a>
+      <a class="btn btn--line" href="/es/" lang="es">{es.notFound.home}</a>
       <a class="btn btn--line" href="/zh/" lang="zh-CN">{zh.notFound.home}</a>
     </div>
   </section>

@@ -1,14 +1,16 @@
 // 新建一篇笔记：
 //   pnpm note zh incoterms-for-pharma "医药出口怎么选贸易术语"
 //   pnpm note en incoterms-for-pharma "Choosing Incoterms for pharma exports"
+//   pnpm note es incoterms-for-pharma "Cómo elegir Incoterms para exportar productos farmacéuticos"
+// 同一个网址名放在不同语言文件夹里，就自动算作互为译文。
 // 会在 src/content/notes/<语言>/<网址名>.md 生成一个带好 frontmatter 的草稿（draft: true）。
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const [lang, slug, ...titleParts] = process.argv.slice(2);
 const title = titleParts.join(" ");
-if (!["en", "zh"].includes(lang) || !slug || !title) {
-  console.error('用法：pnpm note <en|zh> <english-slug> "标题"');
+if (!["en", "es", "zh"].includes(lang) || !slug || !title) {
+  console.error('用法：pnpm note <en|es|zh> <english-slug> "标题"');
   process.exit(1);
 }
 if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
@@ -52,4 +54,4 @@ ${zh ? "结尾再收一下。" : "Close it out."}
 `;
 mkdirSync(dir, { recursive: true });
 writeFileSync(file, body);
-console.log(`已创建 ${file}\n本地预览：pnpm dev，然后打开 http://localhost:4321${zh ? "/zh" : ""}/notes/${slug}/`);
+console.log(`已创建 ${file}\n本地预览：pnpm dev，然后打开 http://localhost:4321${lang === "en" ? "" : `/${lang}`}/notes/${slug}/`);

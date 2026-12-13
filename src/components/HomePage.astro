@@ -34,7 +34,7 @@ const graph = [
 ];
 ---
 
-<Base locale={locale} path={path} title={c.seo.title} description={c.seo.description} alternates={{ en: "/", zh: "/zh/" }} ogType="profile" graph={graph}>
+<Base locale={locale} path={path} title={c.seo.title} description={c.seo.description} alternates={{ en: "/", es: "/es/", zh: "/zh/" }} ogType="profile" graph={graph}>
   <!-- Hero -->
   <section class="hero wrap" aria-labelledby="hero-title">
     <div class="hero__text">
@@ -54,13 +54,13 @@ const graph = [
       </div>
     </div>
     <figure class="hero__photo">
-      <img src={site.portrait} width="1400" height="1400" alt={zh ? "Jed Liu 的照片" : "Portrait of Jed Liu"} fetchpriority="high" />
+      <img src={site.portrait} width="1400" height="1400" alt={c.a11y.portrait} fetchpriority="high" />
       <figcaption><span class="dot" aria-hidden="true"></span>{c.hero.caption}</figcaption>
     </figure>
   </section>
 
   <!-- Numbers -->
-  <section class="wrap metrics" aria-label={zh ? "工作数据" : "Numbers"}>
+  <section class="wrap metrics" aria-label={c.a11y.numbers}>
     <dl class="metrics__list">
       {c.metrics.map((m) => (
         <div data-reveal>
@@ -162,7 +162,7 @@ const graph = [
     <div class="tools">
       <article class="tool" data-reveal>
         <a class="tool__shot" href={site.quoteTool} target="_blank" rel="noopener">
-          <img src="/images/quote-tool-demo.webp" width="2028" height="1108" loading="lazy" alt={zh ? "报价计算器界面截图" : "Screenshot of the quote calculator"} />
+          <img src="/images/quote-tool-demo.webp" width="2028" height="1108" loading="lazy" alt={c.a11y.quoteShot} />
         </a>
         <h3>{c.tools.items[0].title}</h3>
         <p>{c.tools.items[0].body}</p>

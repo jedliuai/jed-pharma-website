@@ -1,10 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
-import { homePath, notesPath, site, type Locale } from "@/config/site";
+import { homePath, hreflangs, notesPath, site, type Locale } from "@/config/site";
 import { t } from "@/i18n/ui";
 
-interface Props { locale: Locale; switchHref: string }
-const { locale, switchHref } = Astro.props;
+interface Props { locale: Locale; languages: { locale: Locale; href: string; current: boolean }[] }
+const { locale, languages } = Astro.props;
 const copy = t(locale);
 const home = homePath(locale);
 const current = Astro.url.pathname;
@@ -22,9 +22,20 @@ const links = [
       <img src={site.logo} width="1075" height="539" alt="Jed" />
       <span class="brand__sub">{copy.brandSub}</span>
     </a>
-    <nav class="nav" id="nav" aria-label={locale === "zh" ? "主导航" : "Main"}>
+    <nav class="nav" id="nav" aria-label={copy.a11y.mainNav}>
       {links.map((link) => <a href={link.href} aria-current={link.active ? "page" : undefined}>{link.label}</a>)}
-      <a class="nav__lang" href={switchHref} hreflang={locale === "en" ? "zh-CN" : "en"} lang={locale === "en" ? "zh-CN" : "en"}>{copy.switchLabel}</a>
+      <span class="nav__langs" role="group" aria-label={copy.a11y.language}>
+        {languages.map((item) => (
+          <a
+            class="nav__lang"
+            href={item.href}
+            hreflang={hreflangs[item.locale]}
+            lang={hreflangs[item.locale]}
+            title={t(item.locale).langName}
+            aria-current={item.current ? "true" : undefined}
+          >{t(item.locale).short}</a>
+        ))}
+      </span>
     </nav>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label={copy.menu}>
       <Icon name="ph:list" class="i-open" aria-hidden="true" />

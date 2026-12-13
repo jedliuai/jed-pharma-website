@@ -3,9 +3,9 @@ import { Icon } from "astro-icon/components";
 import { render } from "astro:content";
 import Base from "@/layouts/Base.astro";
 import NoteList from "@/components/NoteList.astro";
-import { absolute, homePath, notePath, notesPath, site, topicPath, type Locale } from "@/config/site";
+import { absolute, homePath, hreflangs, notePath, notesPath, site, topicPath, type Locale } from "@/config/site";
 import { t } from "@/i18n/ui";
-import { formatDate, isoDate, lastModified, readingMinutes, relatedNotes, translationOf, type Note } from "@/lib/notes";
+import { formatDate, isoDate, lastModified, readingMinutes, relatedNotes, translationsOf, type Note } from "@/lib/notes";
 import { breadcrumbNode, faqNode } from "@/lib/schema";
 
 interface Props { note: Note }
@@ -14,7 +14,7 @@ const locale: Locale = note.locale;
 const c = t(locale);
 const { Content, headings } = await render(note);
 const toc = headings.filter((h) => h.depth === 2);
-const translation = await translationOf(note);
+const translations = await translationsOf(note);
 const related = await relatedNotes(note);
 const path = notePath(locale, note.slug);
 const url = absolute(path);
@@ -22,7 +22,10 @@ const data = note.data;
 const modified = lastModified(note);
 const minutes = readingMinutes(note.body, locale);
 const topicName = c.topics[data.topic].name;
-const alternates = { [locale]: path, ...(translation ? { [translation.locale]: notePath(translation.locale, translation.slug) } : {}) };
+const alternates = Object.fromEntries([note, ...translations].map((n) => [n.locale, notePath(n.locale, n.slug)])) as Partial<Record<Locale, string>>;
+// 英文是原文：英文页标 workTranslation，其他语言标 translationOfWork 指回英文
+const articleId = (n: Note) => ({ "@id": `${absolute(notePath(n.locale, n.slug))}#article` });
+const original = translations.find((n) => n.locale === "en");
 
 const crumbs = [
   { name: "Jed Liu", path: homePath(locale) },
@@ -51,9 +54,8 @@ const graph = [
     isPartOf: { "@id": `${absolute(notesPath(locale))}#blog` },
     breadcrumb: { "@id": `${url}#breadcrumb` },
     ...(data.sources.length ? { citation: data.sources.map((s) => ({ "@type": "CreativeWork", name: s.title, url: s.url })) } : {}),
-    ...(translation
-      ? { [locale === "zh" ? "translationOfWork" : "workTranslation"]: { "@id": `${absolute(notePath(translation.locale, translation.slug))}#article` } }
-      : {})
+    ...(locale === "en" && translations.length ? { workTranslation: translations.map(articleId) } : {}),
+    ...(original ? { translationOfWork: articleId(original) } : {})
   },
   breadcrumbNode(url, crumbs),
   ...(data.faq.length ? [faqNode(url, locale, data.faq)] : [])
@@ -73,7 +75,7 @@ const graph = [
 >
   <article class="article">
     <header class="wrap article__head">
-      <nav class="crumbs" aria-label={locale === "zh" ? "面包屑" : "Breadcrumb"}>
+      <nav class="crumbs" aria-label={c.a11y.breadcrumb}>
         <a href={notesPath(locale)}>{c.notes.title}</a><span aria-hidden="true">/</span>
         <a href={topicPath(locale, data.topic)}>{topicName}</a>
       </nav>
@@ -83,7 +85,12 @@ const graph = [
         <span>{c.notes.published} <time datetime={isoDate(data.date)}>{formatDate(data.date, locale)}</time></span>
         {data.updated && <span>{c.notes.updated} <time datetime={isoDate(data.updated)}>{formatDate(data.updated, locale)}</time></span>}
         <span>{minutes} {c.notes.minRead}</span>
-        {translation && <a href={notePath(translation.locale, translation.slug)} hreflang={translation.locale === "zh" ? "zh-CN" : "en"}>{c.notes.readIn}</a>}
+        {translations.length > 0 && (
+          <span class="article__langs">
+            {c.notes.alsoIn}{" "}
+            {translations.map((n, i) => <>{i > 0 && " · "}<a href={notePath(n.locale, n.slug)} hreflang={hreflangs[n.locale]} lang={hreflangs[n.locale]}>{t(n.locale).langName}</a></>)}
+          </span>
+        )}
       </p>
     </header>
 
