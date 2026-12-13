@@ -667,15 +667,15 @@ export const ui = {
 export type UI = (typeof ui)[Locale];
 export const t = (locale: Locale) => ui[locale];
 
-/** 首页上显示的市场时钟（IANA 时区） */
+/** 首页上显示的市场时钟（IANA 时区）。国家名是主标题，城市名小字放第二行（时区按城市算，墨西哥、智利不止一个时区） */
 export const clocks = [
-  { code: "CN", city: { en: "China", es: "China", zh: "中国" }, tz: "Asia/Shanghai", home: true },
-  { code: "UZ", city: { en: "Tashkent", es: "Taskent", zh: "塔什干" }, tz: "Asia/Tashkent" },
-  { code: "CL", city: { en: "Santiago", es: "Santiago", zh: "圣地亚哥" }, tz: "America/Santiago" },
-  { code: "PY", city: { en: "Asunción", es: "Asunción", zh: "亚松森" }, tz: "America/Asuncion" },
-  { code: "VE", city: { en: "Caracas", es: "Caracas", zh: "加拉加斯" }, tz: "America/Caracas" },
-  { code: "CO", city: { en: "Bogotá", es: "Bogotá", zh: "波哥大" }, tz: "America/Bogota" },
-  { code: "PE", city: { en: "Lima", es: "Lima", zh: "利马" }, tz: "America/Lima" },
-  { code: "MX", city: { en: "Mexico City", es: "Ciudad de México", zh: "墨西哥城" }, tz: "America/Mexico_City" },
-  { code: "HN", city: { en: "Tegucigalpa", es: "Tegucigalpa", zh: "特古西加尔巴" }, tz: "America/Tegucigalpa" }
+  { code: "CN", country: { en: "China", es: "China", zh: "中国" }, city: { en: "China", es: "China", zh: "中国" }, tz: "Asia/Shanghai", home: true },
+  { code: "UZ", country: { en: "Uzbekistan", es: "Uzbekistán", zh: "乌兹别克斯坦" }, city: { en: "Tashkent", es: "Taskent", zh: "塔什干" }, tz: "Asia/Tashkent" },
+  { code: "CL", country: { en: "Chile", es: "Chile", zh: "智利" }, city: { en: "Santiago", es: "Santiago", zh: "圣地亚哥" }, tz: "America/Santiago" },
+  { code: "PY", country: { en: "Paraguay", es: "Paraguay", zh: "巴拉圭" }, city: { en: "Asunción", es: "Asunción", zh: "亚松森" }, tz: "America/Asuncion" },
+  { code: "VE", country: { en: "Venezuela", es: "Venezuela", zh: "委内瑞拉" }, city: { en: "Caracas", es: "Caracas", zh: "加拉加斯" }, tz: "America/Caracas" },
+  { code: "CO", country: { en: "Colombia", es: "Colombia", zh: "哥伦比亚" }, city: { en: "Bogotá", es: "Bogotá", zh: "波哥大" }, tz: "America/Bogota" },
+  { code: "PE", country: { en: "Peru", es: "Perú", zh: "秘鲁" }, city: { en: "Lima", es: "Lima", zh: "利马" }, tz: "America/Lima" },
+  { code: "MX", country: { en: "Mexico", es: "México", zh: "墨西哥" }, city: { en: "Mexico City", es: "Ciudad de México", zh: "墨西哥城" }, tz: "America/Mexico_City" },
+  { code: "HN", country: { en: "Honduras", es: "Honduras", zh: "洪都拉斯" }, city: { en: "Tegucigalpa", es: "Tegucigalpa", zh: "特古西加尔巴" }, tz: "America/Tegucigalpa" }
 ] as const;

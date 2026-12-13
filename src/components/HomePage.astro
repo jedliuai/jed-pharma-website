@@ -111,8 +111,8 @@ const graph = [
           {clocks.map((clock) => (
             <li class:list={["board__row", { "is-home": "home" in clock }]} data-tz={clock.tz}>
               <span class="board__code">{clock.code}</span>
-              <span class="board__city">{clock.city[locale]}{"home" in clock && <em> · {c.markets.home}</em>}</span>
-              <span class="board__diff" data-diff></span>
+              <span class="board__country">{clock.country[locale]}{"home" in clock && <em> · {c.markets.home}</em>}</span>
+              <span class="board__diff">{!("home" in clock) && <span class="board__place">{clock.city[locale]}</span>}<span data-diff></span></span>
               <span class="board__time" data-time>--:--</span>
             </li>
           ))}
