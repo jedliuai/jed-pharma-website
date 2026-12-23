@@ -89,5 +89,5 @@ pnpm indexnow
 ---
 
 <!-- jedliuai-footer -->
-由 [Jed杰德](https://jedliuai.com/) 维护 · 用 AI 重构工作、生活与创作。<br />
-业务介绍：[jedliupharma.com](https://jedliupharma.com/)
+由 **[杰德Jed](https://jedliuai.com/)**（Jed Liu）维护 · 用 AI 重构工作、生活与创作。<br />
+业务介绍：[jedliupharma.com](https://jedliupharma.com/) · [全部开源项目](https://jedliuai.com/open-source/) · [GitHub](https://github.com/jedliuai) · [YouTube](https://www.youtube.com/@jedliuai)
